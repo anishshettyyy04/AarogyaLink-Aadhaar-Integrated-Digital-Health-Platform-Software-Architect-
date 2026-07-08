@@ -1,0 +1,2161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AarogyaLink — Interactive Preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,500,0,0" rel="stylesheet">
+<style>
+/* =========================================================
+   AarogyaLink — interactive preview styles
+   ========================================================= */
+
+:root {
+  --admin: #3F51B5;
+  --doctor: #0E7C7B;
+  --patient: #2E7D32;
+  --danger: #C62828;
+  --warning: #EF6C00;
+  --locked: #616161;
+  --muted: #6B7075;
+  --muted-icon: #B4B9BD;
+  --bg: #F5F7F8;
+  --border: #E6E9EB;
+  --ink: #1B1B1F;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: radial-gradient(circle at 20% 0%, #E9F3F2 0%, #EDF1FA 38%, #F4F6F3 100%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  color: var(--ink);
+  min-height: 100vh;
+}
+
+.material-symbols-rounded {
+  font-variation-settings: 'FILL' 0, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+#app-root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px 40px;
+}
+
+/* ---------- chrome above the device ---------- */
+.preview-chrome {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.preview-chrome-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.preview-chrome-title .material-symbols-rounded { font-size: 16px; color: var(--doctor); }
+.reset-btn {
+  border: 1px solid var(--border);
+  background: #fff;
+  border-radius: 10px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: border-color .15s, color .15s;
+}
+.reset-btn:hover { border-color: var(--doctor); color: var(--doctor); }
+
+/* ---------- phone frame ---------- */
+.device {
+  position: relative;
+  width: 380px;
+  max-width: 100%;
+  height: 800px;
+  max-height: 86vh;
+  background: #0c0c0e;
+  border-radius: 46px;
+  padding: 14px;
+  box-shadow: 0 30px 60px -20px rgba(20, 30, 40, 0.35), 0 0 0 1px rgba(255,255,255,0.4) inset;
+}
+.device-notch {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 120px;
+  height: 26px;
+  background: #0c0c0e;
+  border-radius: 0 0 16px 16px;
+  z-index: 30;
+}
+.device-screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: var(--bg);
+  border-radius: 32px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+#phone-screen {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  position: relative;
+  scrollbar-width: thin;
+}
+#phone-screen::-webkit-scrollbar { width: 5px; }
+#phone-screen::-webkit-scrollbar-thumb { background: #d6dadc; border-radius: 4px; }
+
+.screen {
+  min-height: 100%;
+  animation: screenIn .22s ease;
+}
+@keyframes screenIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- topbar ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+.topbar-title { font-size: 17px; font-weight: 800; }
+.icon-btn {
+  border: none;
+  background: transparent;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  color: var(--ink);
+}
+.icon-btn:hover { background: #F1F3F4; }
+.icon-btn.danger { color: var(--danger); }
+.icon-btn-spacer { width: 36px; height: 36px; display: inline-block; }
+
+/* ---------- role select ---------- */
+.role-screen { padding: 28px 22px; }
+.brand-mark {
+  width: 52px; height: 52px; border-radius: 15px;
+  background: rgba(14,124,123,0.12); color: var(--doctor);
+  display: flex; align-items: center; justify-content: center;
+  margin-bottom: 18px;
+}
+.brand-title { font-size: 27px; font-weight: 900; margin: 0 0 8px; }
+.brand-sub { color: var(--muted); line-height: 1.5; font-size: 13.5px; margin: 0 0 30px; }
+.role-list-label { font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 10px; }
+.role-card {
+  display: flex; align-items: center; gap: 13px;
+  background: #fff; border: 1px solid var(--border); border-radius: 18px;
+  padding: 16px; margin-bottom: 12px; cursor: pointer;
+  transition: border-color .15s, transform .1s;
+}
+.role-card:hover { border-color: var(--c); transform: translateY(-1px); }
+.role-card-icon {
+  width: 48px; height: 48px; border-radius: 13px; flex-shrink: 0;
+  background: color-mix(in srgb, var(--c) 14%, white);
+  color: var(--c); display: flex; align-items: center; justify-content: center;
+}
+.role-card-title { font-weight: 800; font-size: 15px; }
+.role-card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.role-card-text { flex: 1; }
+.role-footer { text-align: center; font-size: 11px; color: #B4B9BD; margin-top: 26px; }
+
+/* ---------- forms / portal header ---------- */
+.form-screen { padding: 22px 20px 32px; }
+.portal-header { text-align: center; margin-bottom: 26px; }
+.portal-header-icon {
+  width: 68px; height: 68px; border-radius: 50%; margin: 0 auto 14px;
+  background: color-mix(in srgb, var(--c) 14%, white); color: var(--c);
+  display: flex; align-items: center; justify-content: center;
+}
+.portal-header h2 { font-size: 19px; font-weight: 800; margin: 0 0 6px; }
+.portal-header p { font-size: 12.5px; color: var(--muted); margin: 0; }
+.form-title { font-size: 17px; font-weight: 800; margin: 4px 0 4px; }
+.form-sub { font-size: 12.5px; color: var(--muted); margin: 0 0 18px; }
+
+.field { display: block; margin-bottom: 13px; }
+.field-label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+.field input, .field select, .field textarea, #reason-input {
+  width: 100%; border: none; background: #F1F3F4; border-radius: 11px;
+  padding: 12px 13px; font-size: 14px; font-family: inherit; color: var(--ink);
+  outline: none; transition: box-shadow .15s;
+}
+.field textarea, #reason-input { resize: vertical; min-height: 70px; }
+.field input:focus, .field select:focus, .field textarea:focus, #reason-input:focus {
+  box-shadow: 0 0 0 2px var(--doctor);
+}
+.field-hint { display: block; font-size: 11px; color: #9A9FA3; margin-top: 4px; }
+
+.btn {
+  width: 100%; border: none; border-radius: 12px; padding: 14px;
+  font-size: 14.5px; font-weight: 700; font-family: inherit; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  margin-bottom: 10px; transition: filter .15s, opacity .15s;
+}
+.btn:active { filter: brightness(0.93); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-primary { background: var(--c); color: #fff; }
+.btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--ink); }
+.btn-outline-danger { background: transparent; border: 1.5px solid var(--danger); color: var(--danger); }
+.btn-outline-patient { background: transparent; border: 1.5px solid var(--patient); color: var(--patient); }
+.btn-text { background: transparent; color: var(--doctor); font-weight: 700; }
+.row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row-2 .field { margin-bottom: 0; }
+
+.info-box {
+  display: flex; gap: 9px; align-items: flex-start;
+  background: color-mix(in srgb, var(--c) 8%, white);
+  color: #49504F; border-radius: 11px; padding: 11px 12px;
+  font-size: 11.5px; line-height: 1.5; margin-top: 6px;
+}
+.info-box .material-symbols-rounded { color: var(--c); flex-shrink: 0; margin-top: 1px; }
+
+.fade-in { animation: screenIn .2s ease; }
+
+/* ---------- status / pending screen ---------- */
+.center-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 26px; min-height: 100%; }
+.status-icon { width: 80px; height: 80px; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, white); color: var(--c); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+.status-title { font-size: 19px; font-weight: 800; margin: 0 0 8px; }
+.status-msg { font-size: 13px; color: var(--muted); line-height: 1.55; margin: 0; }
+.status-time { font-size: 11.5px; color: #9A9FA3; margin: 14px 0 18px; }
+
+/* ---------- scroll screen / sections ---------- */
+.scroll-screen { padding: 18px 18px 90px; }
+.section-label { display: flex; align-items: center; justify-content: space-between; margin: 18px 0 10px; }
+.section-label:first-child { margin-top: 0; }
+.section-title { font-size: 15px; font-weight: 800; }
+.section-subtitle { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.spacer-24 { height: 24px; }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+.stat-card { background: #fff; border: 1px solid var(--border); border-radius: 15px; padding: 14px; }
+.stat-icon { width: 32px; height: 32px; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, white); color: var(--c); display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+.stat-value { font-size: 20px; font-weight: 800; }
+.stat-label { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+.card { background: #fff; border: 1px solid var(--border); border-radius: 15px; }
+.list-card { overflow: hidden; }
+.list-tile { display: flex; gap: 11px; padding: 11px 13px; border-bottom: 1px solid var(--border); }
+.list-tile:last-child { border-bottom: none; }
+.list-tile-icon { width: 30px; height: 30px; border-radius: 50%; background: color-mix(in srgb, var(--c) 12%, white); color: var(--c); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.list-tile-title { font-size: 12.5px; font-weight: 600; }
+.list-tile-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.demo-card { padding: 14px 16px; margin-bottom: 22px; }
+.demo-card-row { display: flex; align-items: center; gap: 9px; }
+.demo-card-title { font-weight: 700; font-size: 13.5px; flex: 1; }
+.demo-card p { font-size: 11.5px; color: var(--muted); margin: 6px 0 0; }
+
+.empty-state { text-align: center; padding: 38px 10px; }
+.empty-message { font-weight: 700; color: var(--muted); margin-top: 10px; font-size: 13px; }
+.empty-sub { font-size: 11.5px; color: #9A9FA3; margin-top: 4px; }
+
+/* ---------- badges / switches / chips ---------- */
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: color-mix(in srgb, var(--c) 12%, white); color: var(--c);
+  border-radius: 20px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+}
+.badge .material-symbols-rounded { font-size: 13px; }
+
+.switch {
+  width: 42px; height: 25px; border-radius: 14px; background: #DADDE0;
+  border: none; position: relative; cursor: pointer; flex-shrink: 0; padding: 0;
+  transition: background .15s;
+}
+.switch .knob { position: absolute; top: 2.5px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform .15s; }
+.switch.on { background: var(--patient); }
+.switch.on .knob { transform: translateX(17px); }
+.switch.disabled { opacity: 0.4; cursor: not-allowed; }
+
+.seg-tabs { display: flex; background: #ECEFF0; border-radius: 12px; padding: 3px; gap: 3px; }
+.seg-tab { flex: 1; border: none; background: transparent; padding: 9px; border-radius: 9px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.seg-tab.active { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.choice-chip { border: 1px solid var(--border); background: #fff; border-radius: 20px; padding: 8px 13px; font-size: 12.5px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.choice-chip.selected { background: color-mix(in srgb, var(--doctor) 14%, white); border-color: transparent; color: var(--doctor); }
+
+.btn-chip { border: 1.5px solid var(--patient); color: var(--patient); background: #fff; border-radius: 20px; padding: 7px 14px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+/* ---------- tiles ---------- */
+.tile { display: flex; align-items: center; gap: 12px; padding: 13px; margin-bottom: 10px; cursor: default; }
+.tile[data-action] { cursor: pointer; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: color-mix(in srgb, var(--c) 14%, white); color: var(--c); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0; }
+.tile-icon { width: 38px; height: 38px; border-radius: 11px; background: color-mix(in srgb, var(--c) 14%, white); color: var(--c); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.tile-icon.muted { background: #F1F3F4; color: #9A9FA3; }
+.tile-text { flex: 1; min-width: 0; }
+.tile-title { font-weight: 700; font-size: 13.5px; }
+.tile-sub { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+
+/* ---------- audit ---------- */
+.filter-row { display: flex; flex-direction: column; gap: 0; margin-bottom: 6px; }
+.audit-list { display: flex; flex-direction: column; gap: 10px; }
+.audit-card { display: flex; gap: 11px; padding: 13px; }
+.audit-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); margin-top: 5px; flex-shrink: 0; }
+.audit-action { font-weight: 600; font-size: 13px; }
+.audit-meta { display: flex; align-items: center; gap: 6px; margin-top: 5px; }
+.audit-actor-name { font-size: 11px; color: var(--muted); }
+.audit-time { font-size: 10.5px; color: #9A9FA3; margin-top: 4px; }
+.audit-targets { font-size: 10px; color: #B4B9BD; margin-top: 3px; }
+
+/* ---------- hero card ---------- */
+.hero-card { padding: 18px; border-radius: 18px; background: linear-gradient(135deg, var(--g1), var(--g2)); color: #fff; }
+.hero-eyebrow { font-size: 12.5px; opacity: 0.85; }
+.hero-name { font-size: 19px; font-weight: 800; margin-top: 2px; }
+.hero-sub { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+.hero-chips { display: flex; gap: 10px; margin-top: 14px; }
+.hero-chip { flex: 1; display: flex; gap: 6px; align-items: flex-start; background: rgba(255,255,255,0.16); border-radius: 12px; padding: 9px 11px; }
+.hero-chip-label { display: block; font-size: 10.5px; opacity: 0.85; }
+.hero-chip b { font-size: 12.5px; }
+
+/* ---------- mini stats / record cards ---------- */
+.patient-summary { padding: 16px; margin-bottom: 22px; }
+.patient-summary-top { display: flex; align-items: center; gap: 12px; }
+.hr { height: 1px; background: var(--border); margin: 14px 0; }
+.mini-stats { display: flex; gap: 14px; }
+.mini-stat { flex: 1; min-width: 0; }
+.mini-stat-label { font-size: 10.5px; color: #9A9FA3; }
+.mini-stat-value { font-size: 12.5px; font-weight: 700; margin-top: 2px; overflow-wrap: break-word; }
+
+.record-card { padding: 14px; margin-bottom: 10px; }
+.record-card-top { display: flex; align-items: center; gap: 8px; }
+.record-card-title { font-weight: 800; font-size: 14px; flex: 1; }
+.record-card-details { font-size: 12.5px; color: #49504F; line-height: 1.5; margin-top: 6px; }
+.record-card-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.record-card-meta { font-size: 10.5px; color: #9A9FA3; margin-top: 6px; }
+.record-card-action { text-align: right; margin-top: 8px; }
+
+.link-btn { border: none; background: transparent; color: var(--doctor); font-weight: 700; font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; padding: 4px; }
+.link-btn:disabled { color: var(--locked); cursor: not-allowed; }
+
+/* ---------- timeline ---------- */
+.timeline-item { display: flex; gap: 12px; }
+.timeline-rail { display: flex; flex-direction: column; align-items: center; }
+.timeline-dot { width: 36px; height: 36px; border-radius: 50%; background: rgba(46,125,50,0.12); color: var(--patient); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.timeline-line { flex: 1; width: 2px; background: var(--border); margin: 4px 0; }
+.timeline-card { flex: 1; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 13px; margin-bottom: 18px; cursor: pointer; }
+.timeline-card-top { display: flex; align-items: center; justify-content: space-between; }
+.timeline-date { font-size: 11px; color: #9A9FA3; margin: 3px 0 8px; }
+
+/* ---------- record detail ---------- */
+.record-detail-title { font-size: 20px; font-weight: 800; margin: 0; }
+.detail-card { padding: 16px; }
+.detail-card-label { font-size: 11px; font-weight: 700; color: #9A9FA3; }
+.detail-card-text { font-size: 14px; line-height: 1.55; margin-top: 5px; }
+.detail-row { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.detail-row span { color: var(--muted); }
+.detail-row b { font-weight: 700; text-align: right; }
+.detail-row.last { border-bottom: none; }
+
+.edit-history-card { padding: 13px; margin-bottom: 10px; }
+.edit-history-top { display: flex; align-items: center; gap: 6px; font-weight: 700; font-size: 12.5px; }
+.edit-history-meta { font-size: 11px; color: #9A9FA3; margin: 5px 0 9px; }
+.edit-history-prev { background: var(--bg); border-radius: 9px; padding: 9px; }
+.edit-history-prev-label { font-size: 10px; color: #9A9FA3; font-weight: 700; }
+.edit-history-prev-title { font-size: 12px; font-weight: 700; text-decoration: line-through; color: var(--muted); margin-top: 3px; }
+.edit-history-prev-details { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* ---------- profile ---------- */
+.profile-header { text-align: center; padding: 12px 0 22px; }
+.profile-header .avatar { width: 76px; height: 76px; font-size: 26px; margin: 0 auto 12px; }
+.profile-name { font-size: 18px; font-weight: 800; margin-bottom: 8px; }
+.detail-card.detail-card { margin-bottom: 16px; }
+
+/* ---------- appointments ---------- */
+.appt-card { display: flex; align-items: center; gap: 12px; padding: 13px; margin-bottom: 10px; }
+.appt-icon { width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--c) 12%, white); color: var(--c); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.appt-text { flex: 1; min-width: 0; }
+.appt-time { font-size: 11.5px; font-weight: 700; margin-top: 3px; }
+
+/* ---------- bottom nav / fab ---------- */
+.bottom-nav { display: flex; background: #fff; border-top: 1px solid var(--border); padding: 8px 4px; position: sticky; bottom: 0; z-index: 5; }
+.nav-item { flex: 1; border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; color: #8A8F94; font-size: 10px; font-weight: 700; cursor: pointer; }
+.nav-item.active { color: var(--doctor); }
+.nav-item .material-symbols-rounded { font-variation-settings: 'FILL' 0, 'wght' 500; }
+.nav-item.active .material-symbols-rounded { font-variation-settings: 'FILL' 1, 'wght' 500; }
+
+.fab {
+  position: absolute; bottom: 78px; right: 18px; z-index: 6;
+  background: var(--doctor); color: #fff; border: none; border-radius: 28px;
+  padding: 13px 18px; display: flex; align-items: center; gap: 7px;
+  font-weight: 700; font-size: 13px; cursor: pointer;
+  box-shadow: 0 8px 18px -4px rgba(14,124,123,0.5);
+}
+
+/* ---------- modal / sheet / dialog ---------- */
+.modal-backdrop {
+  position: absolute; inset: 0; background: rgba(10,14,16,0.42);
+  display: flex; align-items: flex-end; justify-content: center; z-index: 20;
+  animation: backdropIn .18s ease;
+  border-radius: 32px;
+}
+@keyframes backdropIn { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet {
+  width: 100%; max-height: 88%; background: #fff;
+  border-radius: 22px 22px 0 0; overflow-y: auto;
+  animation: sheetUp .22s cubic-bezier(.2,.8,.3,1);
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.sheet-handle-wrap { display: flex; justify-content: center; padding: 10px 0 4px; position: sticky; top: 0; background: #fff; }
+.sheet-handle { width: 38px; height: 4px; border-radius: 3px; background: #E0E0E0; }
+.sheet-body { padding: 8px 20px 26px; }
+.sheet-title { font-size: 18px; font-weight: 800; margin: 6px 0 4px; }
+.sheet-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+.dialog {
+  width: 84%; max-width: 320px; background: #fff; border-radius: 18px;
+  animation: dialogIn .18s ease; align-self: center;
+}
+@keyframes dialogIn { from { opacity: 0; transform: scale(0.94); } to { opacity: 1; transform: scale(1); } }
+.dialog-body { padding: 20px; }
+.dialog-title { font-size: 15.5px; font-weight: 800; margin: 0 0 8px; }
+.dialog-msg { font-size: 13px; color: var(--muted); line-height: 1.5; margin: 0; }
+.dialog-body textarea { width: 100%; border: none; background: #F1F3F4; border-radius: 10px; padding: 11px; font-size: 13px; font-family: inherit; min-height: 64px; outline: none; margin-top: 4px; }
+.dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.btn-text { border: none; background: transparent; color: var(--muted); font-weight: 700; font-size: 13px; padding: 9px 12px; border-radius: 9px; cursor: pointer; }
+.btn-filled { border: none; background: var(--doctor); color: #fff; font-weight: 700; font-size: 13px; padding: 9px 16px; border-radius: 9px; cursor: pointer; }
+.btn-filled.danger { background: var(--danger); }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px);
+  background: #1B1B1F; color: #fff; padding: 12px 18px; border-radius: 12px;
+  font-size: 13px; font-weight: 600; box-shadow: 0 10px 24px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
+  z-index: 100; max-width: 86vw; text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.error { background: var(--danger); }
+
+@media (max-width: 460px) {
+  html, body { height: 100%; }
+  #app-root { padding: 0; height: 100vh; height: 100dvh; }
+  .preview-chrome { padding: 10px 16px; flex-shrink: 0; margin-bottom: 0; }
+  .device { width: 100%; height: auto; max-height: none; flex: 1; min-height: 0; border-radius: 0; padding: 0; box-shadow: none; }
+  .device-notch { display: none; }
+  .device-screen { border-radius: 0; height: 100%; }
+}
+</style>
+</head>
+<body>
+<div id="app-root">
+  <div class="preview-chrome">
+    <div class="preview-chrome-title"><span class="material-symbols-rounded">health_and_safety</span> AarogyaLink — interactive preview</div>
+    <button class="reset-btn" onclick="if(confirm('Reset all demo data back to the seeded starting point?')){location.reload();}"><span class="material-symbols-rounded" style="font-size:14px">refresh</span> Reset Demo</button>
+  </div>
+  <div class="device">
+    <div class="device-notch"></div>
+    <div class="device-screen">
+      <div id="phone-screen"></div>
+      <div id="modal-root"></div>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script>
+'use strict';
+
+/* =========================================================
+   AarogyaLink — interactive preview (vanilla JS mock)
+   Mirrors the Flutter prototype's data model 1:1.
+   ========================================================= */
+
+let _counter = 0;
+function uid(prefix) {
+  _counter += 1;
+  return prefix + '-' + Date.now().toString().slice(-6) + _counter.toString().padStart(3, '0');
+}
+
+function escapeHtml(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+function formatDate(d) {
+  d = new Date(d);
+  return String(d.getDate()).padStart(2, '0') + ' ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear();
+}
+function formatTime(d) {
+  d = new Date(d);
+  let h = d.getHours();
+  const period = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 === 0 ? 12 : h % 12;
+  const m = String(d.getMinutes()).padStart(2, '0');
+  return h + ':' + m + ' ' + period;
+}
+function formatDateTime(d) { return formatDate(d) + ', ' + formatTime(d); }
+
+function formatRelative(d) {
+  const diff = Date.now() - new Date(d).getTime();
+  const sec = Math.floor(diff / 1000);
+  if (sec < 60) return 'Just now';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return min + 'm ago';
+  const hr = Math.floor(min / 60);
+  if (hr < 24) return hr + 'h ago';
+  const day = Math.floor(hr / 24);
+  if (day === 1) return 'Yesterday';
+  if (day < 7) return day + ' days ago';
+  return formatDate(d);
+}
+
+function formatCountdown(ms) {
+  if (ms <= 0) return '00:00';
+  const totalSec = Math.floor(ms / 1000);
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return h + 'h ' + String(m).padStart(2, '0') + 'm';
+  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+}
+
+function formatAadhaar(a) {
+  if (!a || a.length !== 12) return a;
+  return a.slice(0, 4) + ' ' + a.slice(4, 8) + ' ' + a.slice(8);
+}
+
+/* =========================================================
+   Data store (mirrors lib/data/app_data.dart)
+   ========================================================= */
+
+const DB = {
+  doctors: [],
+  patients: [],
+  records: [],
+  auditLogs: [],
+  appointments: [],
+  editWindowMs: 60 * 60 * 1000, // 1 hour, real spec default
+  demoMode: false,
+};
+
+const ADMIN_USERNAME = 'admin';
+const ADMIN_PASSWORD = 'admin123';
+
+function logAction(actorType, actorId, actorName, action, targetDoctorId, targetPatientId) {
+  DB.auditLogs.unshift({
+    id: uid('LOG'),
+    timestamp: Date.now(),
+    actorType: actorType,
+    actorId: actorId,
+    actorName: actorName,
+    action: action,
+    targetDoctorId: targetDoctorId || null,
+    targetPatientId: targetPatientId || null,
+  });
+}
+
+function seed() {
+  const now = Date.now();
+  const DAY = 24 * 60 * 60 * 1000;
+  const HOUR = 60 * 60 * 1000;
+  const MIN = 60 * 1000;
+
+  const drPriya = {
+    id: uid('DOC'), name: 'Dr. Priya Nair', stateCouncil: 'Karnataka Medical Council',
+    medicalRegNo: 'KMC-2014-58231', specialization: 'Cardiology', password: 'doctor123',
+    status: 'approved', isSuspended: false, registeredAt: now - 200 * DAY, verifiedAt: now - 199 * DAY,
+    rejectionReason: null, adminNote: null,
+  };
+  const drRamesh = {
+    id: uid('DOC'), name: 'Dr. Ramesh Shetty', stateCouncil: 'Karnataka Medical Council',
+    medicalRegNo: 'KMC-2009-11420', specialization: 'General Medicine', password: 'doctor123',
+    status: 'approved', isSuspended: false, registeredAt: now - 540 * DAY, verifiedAt: now - 539 * DAY,
+    rejectionReason: null, adminNote: null,
+  };
+  const drAnjali = {
+    id: uid('DOC'), name: 'Dr. Anjali Rao', stateCouncil: 'Maharashtra Medical Council',
+    medicalRegNo: 'MMC-2021-77310', specialization: 'Dermatology', password: 'doctor123',
+    status: 'pending', isSuspended: false, registeredAt: now - 6 * HOUR, verifiedAt: null,
+    rejectionReason: null, adminNote: null,
+  };
+  const drSuresh = {
+    id: uid('DOC'), name: 'Dr. Suresh Kumar', stateCouncil: 'Tamil Nadu Medical Council',
+    medicalRegNo: 'TNMC-2005-99001', specialization: 'Orthopedics', password: 'doctor123',
+    status: 'rejected', isSuspended: false, registeredAt: now - 12 * DAY, verifiedAt: null,
+    rejectionReason: 'Registration number could not be verified against state council records.', adminNote: null,
+  };
+  DB.doctors.push(drPriya, drRamesh, drAnjali, drSuresh);
+
+  const ravi = {
+    aadhaarId: '123456789012', name: 'Ravi Kumar', dob: '1988-04-12', bloodType: 'O+',
+    allergies: ['Penicillin'], otp: '123456', isSuspended: false, registeredAt: now - 300 * DAY,
+    authorizedDoctorIds: [drPriya.id], revokedDoctorIds: [],
+  };
+  const sunita = {
+    aadhaarId: '987654321098', name: 'Sunita Devi', dob: '1995-11-03', bloodType: 'B+',
+    allergies: [], otp: '123456', isSuspended: false, registeredAt: now - 120 * DAY,
+    authorizedDoctorIds: [drRamesh.id], revokedDoctorIds: [],
+  };
+  DB.patients.push(ravi, sunita);
+
+  DB.records.push({
+    id: uid('REC'), patientAadhaar: ravi.aadhaarId, doctorId: drPriya.id, doctorName: drPriya.name,
+    type: 'diagnosis', title: 'Hypertension — Stage 1',
+    details: 'BP 142/91. Advised low-sodium diet, daily walk 30 min. Started Amlodipine 5mg OD.',
+    createdAt: now - 5 * DAY, editWindowMs: HOUR, editHistory: [],
+  });
+  DB.records.push({
+    id: uid('REC'), patientAadhaar: ravi.aadhaarId, doctorId: drPriya.id, doctorName: drPriya.name,
+    type: 'prescription', title: 'Amlodipine 5mg',
+    details: 'Amlodipine 5mg, once daily after breakfast, 30 days. Review after 4 weeks.',
+    createdAt: now - 8 * MIN, editWindowMs: DB.editWindowMs, editHistory: [],
+  });
+  DB.records.push({
+    id: uid('REC'), patientAadhaar: sunita.aadhaarId, doctorId: drRamesh.id, doctorName: drRamesh.name,
+    type: 'labReport', title: 'Complete Blood Count (CBC)',
+    details: 'Hemoglobin 11.8 g/dL (slightly low). All other parameters within normal range.',
+    createdAt: now - 30 * DAY, editWindowMs: HOUR, editHistory: [],
+  });
+
+  DB.appointments.push({
+    id: uid('APT'), patientAadhaar: ravi.aadhaarId, doctorId: drRamesh.id, doctorName: drRamesh.name,
+    dateTime: now + 4 * DAY + 2 * HOUR, reason: 'Routine follow-up', status: 'upcoming',
+  });
+
+  logAction('system', 'system', 'System', 'Seed data initialized for demo.');
+  logAction('admin', 'admin', 'Admin', 'Approved doctor ' + drPriya.name, drPriya.id);
+  logAction('admin', 'admin', 'Admin', 'Approved doctor ' + drRamesh.name, drRamesh.id);
+  logAction('doctor', drAnjali.id, drAnjali.name, 'Registered and submitted KYC for verification.', drAnjali.id);
+  logAction('admin', 'admin', 'Admin', 'Rejected doctor ' + drSuresh.name, drSuresh.id);
+  logAction('doctor', drPriya.id, drPriya.name, 'Added diagnosis for patient.', drPriya.id, ravi.aadhaarId);
+  logAction('doctor', drPriya.id, drPriya.name, 'Added prescription for patient.', drPriya.id, ravi.aadhaarId);
+  logAction('doctor', drRamesh.id, drRamesh.name, 'Added lab report for patient.', drRamesh.id, sunita.aadhaarId);
+}
+
+/* =========================================================
+   UI state
+   ========================================================= */
+
+const UI = {
+  screen: 'role-select',
+  history: [],
+  session: { type: null, doctorId: null, patientId: null },
+  tabs: { admin: 'dashboard', doctor: 'dashboard', patient: 'home' },
+  doctorAuthMode: 'login',
+  patientOtpSent: false,
+  activePatientAadhaar: null,
+  auditFilters: { doctor: '', patient: '' },
+  modal: null,
+  modalPayload: null,
+  toastTimer: null,
+};
+
+function go(screen) {
+  UI.history.push(UI.screen);
+  UI.screen = screen;
+  closeModal(true);
+  render();
+}
+function replace(screen) {
+  UI.screen = screen;
+  closeModal(true);
+  render();
+}
+function back() {
+  const prev = UI.history.pop();
+  UI.screen = prev || 'role-select';
+  closeModal(true);
+  render();
+}
+function resetToRoleSelect() {
+  UI.history = [];
+  UI.screen = 'role-select';
+  UI.session = { type: null, doctorId: null, patientId: null };
+  UI.tabs = { admin: 'dashboard', doctor: 'dashboard', patient: 'home' };
+  UI.doctorAuthMode = 'login';
+  UI.patientOtpSent = false;
+  UI.activePatientAadhaar = null;
+  closeModal(true);
+  render();
+}
+function setTab(shell, tab) {
+  UI.tabs[shell] = tab;
+  render();
+}
+function openModal(name, payload) {
+  UI.modal = name;
+  UI.modalPayload = payload || null;
+  render();
+}
+function closeModal(silent) {
+  UI.modal = null;
+  UI.modalPayload = null;
+  if (!silent) render();
+}
+
+function showToast(msg, isError) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (isError ? ' error' : '');
+  clearTimeout(UI.toastTimer);
+  UI.toastTimer = setTimeout(() => { el.className = 'toast'; }, 2600);
+}
+
+console.log('core module parsed ok');
+'use strict';
+
+/* =========================================================
+   Lookups
+   ========================================================= */
+function findDoctorById(id) { return DB.doctors.find(d => d.id === id) || null; }
+function findPatientByAadhaar(a) { return DB.patients.find(p => p.aadhaarId === a) || null; }
+
+function pendingDoctors() { return DB.doctors.filter(d => d.status === 'pending'); }
+function approvedDoctors() { return DB.doctors.filter(d => d.status === 'approved'); }
+function rejectedDoctors() { return DB.doctors.filter(d => d.status === 'rejected'); }
+
+function recordIsLocked(r) { return Date.now() > (r.createdAt + r.editWindowMs); }
+function recordTimeRemaining(r) { return Math.max(0, (r.createdAt + r.editWindowMs) - Date.now()); }
+function recordWasEdited(r) { return r.editHistory.length > 0; }
+
+function patientAge(p) {
+  const dob = new Date(p.dob);
+  const now = new Date();
+  let years = now.getFullYear() - dob.getFullYear();
+  if (now.getMonth() < dob.getMonth() || (now.getMonth() === dob.getMonth() && now.getDate() < dob.getDate())) years--;
+  return years;
+}
+
+/* =========================================================
+   Admin auth
+   ========================================================= */
+function adminLogin(username, password) {
+  return username.trim() === ADMIN_USERNAME && password === ADMIN_PASSWORD;
+}
+
+/* =========================================================
+   Doctor KYC / auth
+   ========================================================= */
+function registerDoctor(opts) {
+  const doctor = {
+    id: uid('DOC'), name: opts.name, stateCouncil: opts.stateCouncil, medicalRegNo: opts.medicalRegNo,
+    specialization: opts.specialization, password: opts.password, status: 'pending', isSuspended: false,
+    registeredAt: Date.now(), verifiedAt: null, rejectionReason: null, adminNote: null,
+  };
+  DB.doctors.push(doctor);
+  logAction('doctor', doctor.id, doctor.name, 'Registered and submitted Medical Registration No. for verification.', doctor.id);
+  return doctor;
+}
+
+function doctorLogin(medicalRegNo, password) {
+  const d = DB.doctors.find(x => x.medicalRegNo.toLowerCase() === medicalRegNo.trim().toLowerCase() && x.password === password);
+  if (!d) return null;
+  logAction('doctor', d.id, d.name, 'Logged in.', d.id);
+  return d;
+}
+
+function approveDoctor(id) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  d.status = 'approved';
+  d.verifiedAt = Date.now();
+  d.rejectionReason = null;
+  logAction('admin', 'admin', 'Admin', 'Approved doctor ' + d.name + ' (' + d.medicalRegNo + ').', d.id);
+}
+function rejectDoctor(id, reason) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  d.status = 'rejected';
+  d.rejectionReason = reason;
+  logAction('admin', 'admin', 'Admin', 'Rejected doctor ' + d.name + ': ' + reason, d.id);
+}
+function requestMoreInfo(id, note) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  d.adminNote = note;
+  logAction('admin', 'admin', 'Admin', 'Requested more info from ' + d.name + ': ' + note, d.id);
+}
+function toggleSuspendDoctor(id) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  d.isSuspended = !d.isSuspended;
+  logAction('admin', 'admin', 'Admin', (d.isSuspended ? 'Suspended' : 'Reinstated') + ' doctor ' + d.name + '.', d.id);
+}
+
+/* =========================================================
+   Patient auth
+   ========================================================= */
+function registerPatient(opts) {
+  const patient = {
+    aadhaarId: opts.aadhaarId, name: opts.name, dob: opts.dob, bloodType: opts.bloodType,
+    allergies: opts.allergies || [], otp: '123456', isSuspended: false, registeredAt: Date.now(),
+    authorizedDoctorIds: [], revokedDoctorIds: [],
+  };
+  DB.patients.push(patient);
+  logAction('patient', patient.aadhaarId, patient.name, 'Registered on the Patient App.', null, patient.aadhaarId);
+  return patient;
+}
+function patientLogin(aadhaarId, otp) {
+  const p = findPatientByAadhaar(aadhaarId);
+  if (!p || p.isSuspended) return null;
+  if (otp !== p.otp) return null;
+  logAction('patient', p.aadhaarId, p.name, 'Logged in via Aadhaar ID + OTP.', null, p.aadhaarId);
+  return p;
+}
+function toggleSuspendPatient(aadhaarId) {
+  const p = findPatientByAadhaar(aadhaarId);
+  if (!p) return;
+  p.isSuspended = !p.isSuspended;
+  logAction('admin', 'admin', 'Admin', (p.isSuspended ? 'Suspended' : 'Reinstated') + ' patient ' + p.name + '.', null, p.aadhaarId);
+}
+
+/* =========================================================
+   Medical records
+   ========================================================= */
+function fetchPatientForDoctor(aadhaarId, doctorId) {
+  const patient = findPatientByAadhaar(aadhaarId);
+  if (!patient) return null;
+  if (patient.revokedDoctorIds.indexOf(doctorId) !== -1) return null;
+  const doctor = findDoctorById(doctorId);
+  logAction('doctor', doctorId, doctor ? doctor.name : '', 'Viewed full medical history.', doctorId, patient.aadhaarId);
+  return patient;
+}
+
+function recordsForPatient(aadhaarId) {
+  return DB.records.filter(r => r.patientAadhaar === aadhaarId).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+function addRecord(opts) {
+  const record = {
+    id: uid('REC'), patientAadhaar: opts.patient.aadhaarId, doctorId: opts.doctor.id, doctorName: opts.doctor.name,
+    type: opts.type, title: opts.title, details: opts.details, createdAt: Date.now(),
+    editWindowMs: DB.editWindowMs, editHistory: [],
+  };
+  DB.records.push(record);
+  const idx = opts.patient.revokedDoctorIds.indexOf(opts.doctor.id);
+  if (idx !== -1) opts.patient.revokedDoctorIds.splice(idx, 1);
+  if (opts.patient.authorizedDoctorIds.indexOf(opts.doctor.id) === -1) opts.patient.authorizedDoctorIds.push(opts.doctor.id);
+  const typeLabel = recordTypeLabel(opts.type).toLowerCase();
+  logAction('doctor', opts.doctor.id, opts.doctor.name, 'Added ' + typeLabel + ': "' + opts.title + '".', opts.doctor.id, opts.patient.aadhaarId);
+  return record;
+}
+
+function editRecord(opts) {
+  const record = opts.record;
+  if (record.doctorId !== opts.doctor.id) return 'Only the authoring doctor may correct this record.';
+  if (recordIsLocked(record)) return 'Edit window has closed. This record is permanently locked.';
+  record.editHistory.push({
+    timestamp: Date.now(), editedByDoctorId: opts.doctor.id, editedByDoctorName: opts.doctor.name,
+    summary: opts.changeSummary || 'Correction made', previousTitle: record.title, previousDetails: record.details,
+  });
+  record.title = opts.newTitle;
+  record.details = opts.newDetails;
+  logAction('doctor', opts.doctor.id, opts.doctor.name, 'Corrected record "' + record.title + '" — ' + (opts.changeSummary || 'Correction made'), opts.doctor.id, record.patientAadhaar);
+  return null;
+}
+
+function recordTypeLabel(t) {
+  if (t === 'diagnosis') return 'Diagnosis';
+  if (t === 'prescription') return 'Prescription';
+  if (t === 'labReport') return 'Lab Report';
+  return t;
+}
+function recordTypeIcon(t) {
+  if (t === 'diagnosis') return 'monitor_heart';
+  if (t === 'prescription') return 'medication';
+  if (t === 'labReport') return 'science';
+  return 'description';
+}
+
+/* =========================================================
+   Doctor access management
+   ========================================================= */
+function grantAccess(patient, doctor) {
+  const idx = patient.revokedDoctorIds.indexOf(doctor.id);
+  if (idx !== -1) patient.revokedDoctorIds.splice(idx, 1);
+  if (patient.authorizedDoctorIds.indexOf(doctor.id) === -1) patient.authorizedDoctorIds.push(doctor.id);
+  logAction('patient', patient.aadhaarId, patient.name, 'Granted access to ' + doctor.name + '.', doctor.id, patient.aadhaarId);
+}
+function revokeAccess(patient, doctor) {
+  const idx = patient.authorizedDoctorIds.indexOf(doctor.id);
+  if (idx !== -1) patient.authorizedDoctorIds.splice(idx, 1);
+  if (patient.revokedDoctorIds.indexOf(doctor.id) === -1) patient.revokedDoctorIds.push(doctor.id);
+  logAction('patient', patient.aadhaarId, patient.name, 'Revoked access from ' + doctor.name + '.', doctor.id, patient.aadhaarId);
+}
+function doctorsWithHistory(patient) {
+  const ids = new Set(patient.authorizedDoctorIds);
+  DB.records.filter(r => r.patientAadhaar === patient.aadhaarId).forEach(r => ids.add(r.doctorId));
+  return DB.doctors.filter(d => ids.has(d.id));
+}
+
+/* =========================================================
+   Appointments
+   ========================================================= */
+function appointmentsForPatient(aadhaarId) {
+  return DB.appointments.filter(a => a.patientAadhaar === aadhaarId).sort((a, b) => a.dateTime - b.dateTime);
+}
+function bookAppointment(opts) {
+  const appt = {
+    id: uid('APT'), patientAadhaar: opts.patient.aadhaarId, doctorId: opts.doctor.id, doctorName: opts.doctor.name,
+    dateTime: opts.dateTime, reason: opts.reason, status: 'upcoming',
+  };
+  DB.appointments.push(appt);
+  logAction('patient', opts.patient.aadhaarId, opts.patient.name, 'Booked appointment with ' + opts.doctor.name + ' for ' + formatDateTime(opts.dateTime) + '.', opts.doctor.id, opts.patient.aadhaarId);
+  return appt;
+}
+function cancelAppointment(id) {
+  const appt = DB.appointments.find(a => a.id === id);
+  if (!appt) return;
+  appt.status = 'cancelled';
+  logAction('patient', appt.patientAadhaar, appt.patientAadhaar, 'Cancelled appointment with ' + appt.doctorName + '.', appt.doctorId, appt.patientAadhaar);
+}
+
+/* =========================================================
+   Audit log search
+   ========================================================= */
+function filteredAuditLogs(doctorFilter, patientFilter) {
+  let list = DB.auditLogs.slice();
+  if (doctorFilter) {
+    const f = doctorFilter.toLowerCase();
+    list = list.filter(l => l.targetDoctorId && l.targetDoctorId.toLowerCase().indexOf(f) !== -1);
+  }
+  if (patientFilter) {
+    const f = patientFilter.toLowerCase();
+    list = list.filter(l => l.targetPatientId && l.targetPatientId.toLowerCase().indexOf(f) !== -1);
+  }
+  return list;
+}
+
+/* =========================================================
+   Dashboard stats
+   ========================================================= */
+function totalVerifiedDoctors() { return approvedDoctors().length; }
+function totalPendingVerifications() { return pendingDoctors().length; }
+function totalActivePatients() { return DB.patients.filter(p => !p.isSuspended).length; }
+function systemAlerts() {
+  return DB.doctors.filter(d => d.isSuspended).length + DB.patients.filter(p => p.isSuspended).length;
+}
+
+console.log('logic module parsed ok');
+'use strict';
+
+/* =========================================================
+   Tiny render helpers — all return HTML strings
+   ========================================================= */
+
+function icon(name, size, color) {
+  const s = size || 18;
+  const style = 'font-size:' + s + 'px;' + (color ? 'color:' + color + ';' : '');
+  return '<span class="material-symbols-rounded" style="' + style + '">' + name + '</span>';
+}
+
+function badge(label, color, iconName) {
+  return '<span class="badge" style="--c:' + color + '">' +
+    (iconName ? icon(iconName, 13) : '') + '<span>' + escapeHtml(label) + '</span></span>';
+}
+
+function statCard(label, value, iconName, color) {
+  return '<div class="stat-card">' +
+    '<div class="stat-icon" style="--c:' + color + '">' + icon(iconName, 18) + '</div>' +
+    '<div class="stat-value">' + escapeHtml(String(value)) + '</div>' +
+    '<div class="stat-label">' + escapeHtml(label) + '</div>' +
+    '</div>';
+}
+
+function sectionLabel(title, subtitle, trailingHtml) {
+  return '<div class="section-label">' +
+    '<div class="section-label-text"><div class="section-title">' + escapeHtml(title) + '</div>' +
+    (subtitle ? '<div class="section-subtitle">' + escapeHtml(subtitle) + '</div>' : '') + '</div>' +
+    (trailingHtml || '') + '</div>';
+}
+
+function emptyState(iconName, message, subMessage) {
+  return '<div class="empty-state">' + icon(iconName, 38, 'var(--muted-icon)') +
+    '<div class="empty-message">' + escapeHtml(message) + '</div>' +
+    (subMessage ? '<div class="empty-sub">' + escapeHtml(subMessage) + '</div>' : '') + '</div>';
+}
+
+function editWindowBadge(record, compact) {
+  const locked = recordIsLocked(record);
+  if (locked) {
+    return '<span class="badge" style="--c:var(--locked)">' + icon('lock', 13) +
+      '<span>' + (compact ? 'Locked' : 'Permanently locked') + '</span></span>';
+  }
+  return '<span class="badge countdown-badge" data-lock-at="' + (record.createdAt + record.editWindowMs) + '" style="--c:var(--warning)">' +
+    icon('edit', 13) + '<span class="countdown-text">Editable · ' + formatCountdown(recordTimeRemaining(record)) + '</span></span>';
+}
+
+function avatarInitial(name, color) {
+  const ch = (name || '?').trim().charAt(0).toUpperCase() || '?';
+  return '<div class="avatar" style="--c:' + color + '">' + escapeHtml(ch) + '</div>';
+}
+
+function topBar(title, opts) {
+  opts = opts || {};
+  const left = opts.back
+    ? '<button class="icon-btn" data-action="back">' + icon('arrow_back', 20) + '</button>'
+    : '<span class="icon-btn-spacer"></span>';
+  const right = opts.logout
+    ? '<button class="icon-btn" data-action="logout">' + icon('logout', 20) + '</button>'
+    : '<span class="icon-btn-spacer"></span>';
+  return '<div class="topbar">' + left + '<div class="topbar-title">' + escapeHtml(title) + '</div>' + right + '</div>';
+}
+
+function bottomNav(shell, items, active) {
+  return '<div class="bottom-nav">' + items.map(it =>
+    '<button class="nav-item ' + (it.key === active ? 'active' : '') + '" data-action="set-tab" data-shell="' + shell + '" data-tab="' + it.key + '">' +
+      icon(it.icon, 21) + '<span>' + escapeHtml(it.label) + '</span></button>'
+  ).join('') + '</div>';
+}
+
+function fab(label, iconName, action, extraAttrs) {
+  return '<button class="fab" data-action="' + action + '" ' + (extraAttrs || '') + '>' + icon(iconName, 19) + '<span>' + escapeHtml(label) + '</span></button>';
+}
+
+function field(opts) {
+  // opts: {id, label, type, value, placeholder, hint, maxlength}
+  const type = opts.type || 'text';
+  return '<label class="field">' +
+    '<span class="field-label">' + escapeHtml(opts.label) + '</span>' +
+    '<input id="' + opts.id + '" type="' + type + '" value="' + escapeHtml(opts.value || '') + '" ' +
+      'placeholder="' + escapeHtml(opts.placeholder || '') + '" ' +
+      (opts.maxlength ? 'maxlength="' + opts.maxlength + '"' : '') + ' />' +
+    (opts.hint ? '<span class="field-hint">' + escapeHtml(opts.hint) + '</span>' : '') +
+    '</label>';
+}
+
+function textareaField(opts) {
+  return '<label class="field">' +
+    '<span class="field-label">' + escapeHtml(opts.label) + '</span>' +
+    '<textarea id="' + opts.id + '" rows="' + (opts.rows || 4) + '" placeholder="' + escapeHtml(opts.placeholder || '') + '">' + escapeHtml(opts.value || '') + '</textarea>' +
+    '</label>';
+}
+
+function infoBox(message, color, iconName) {
+  return '<div class="info-box" style="--c:' + color + '">' + icon(iconName || 'info', 17) + '<span>' + message + '</span></div>';
+}
+
+function val(id) {
+  const el = document.getElementById(id);
+  return el ? el.value : '';
+}
+
+console.log('ui_helpers parsed ok');
+'use strict';
+
+function renderRoleSelect() {
+  return '' +
+    '<div class="screen role-screen">' +
+      '<div class="brand-mark">' + icon('health_and_safety', 28) + '</div>' +
+      '<h1 class="brand-title">AarogyaLink</h1>' +
+      '<p class="brand-sub">One Record. Every Doctor. Zero Fragmentation.<br/>Digital Health Record System via Aadhaar.</p>' +
+      '<div class="role-list-label">Continue as</div>' +
+      '<div class="role-card" data-action="go" data-target="doctor-auth" style="--c:var(--doctor)">' +
+        '<div class="role-card-icon">' + icon('medical_services', 24) + '</div>' +
+        '<div class="role-card-text"><div class="role-card-title">Doctor App</div>' +
+        '<div class="role-card-sub">Verified doctors — fast access, audited records</div></div>' +
+        icon('chevron_right', 22) +
+      '</div>' +
+      '<div class="role-card" data-action="go" data-target="patient-login" style="--c:var(--patient)">' +
+        '<div class="role-card-icon">' + icon('person', 24) + '</div>' +
+        '<div class="role-card-text"><div class="role-card-title">Patient App</div>' +
+        '<div class="role-card-sub">View your history. See who accessed it, and when</div></div>' +
+        icon('chevron_right', 22) +
+      '</div>' +
+      '<div class="role-card" data-action="go" data-target="admin-login" style="--c:var(--admin)">' +
+        '<div class="role-card-icon">' + icon('admin_panel_settings', 24) + '</div>' +
+        '<div class="role-card-text"><div class="role-card-title">Admin Portal</div>' +
+        '<div class="role-card-sub">Doctor KYC verification &amp; system oversight</div></div>' +
+        icon('chevron_right', 22) +
+      '</div>' +
+      '<div class="role-footer">Interactive preview · demo data only</div>' +
+    '</div>';
+}
+
+console.log('role screen parsed ok');
+'use strict';
+
+function renderAdminLogin() {
+  return '' +
+    topBar('Admin Portal', { back: true }) +
+    '<div class="screen form-screen">' +
+      '<div class="portal-header" style="--c:var(--admin)">' +
+        '<div class="portal-header-icon">' + icon('admin_panel_settings', 32) + '</div>' +
+        '<h2>High-Security Admin Login</h2>' +
+        '<p>Verification, security &amp; system health</p>' +
+      '</div>' +
+      field({ id: 'admin-username', label: 'Username', value: 'admin' }) +
+      field({ id: 'admin-password', label: 'Password', type: 'password' }) +
+      '<button class="btn btn-primary" style="--c:var(--admin)" data-action="admin-login-submit">Sign In</button>' +
+      infoBox('Demo credentials — Username: <b>admin</b> &nbsp;·&nbsp; Password: <b>admin123</b>', 'var(--muted)', 'info') +
+    '</div>';
+}
+
+function renderAdminHome() {
+  const tab = UI.tabs.admin;
+  const titles = { dashboard: 'Admin Dashboard', kyc: 'Doctor KYC & Verification', audit: 'Global Audit Logs', users: 'User Management' };
+  let body = '';
+  if (tab === 'dashboard') body = renderAdminDashboardTab();
+  else if (tab === 'kyc') body = renderAdminKycTab();
+  else if (tab === 'audit') body = renderAdminAuditTab();
+  else body = renderAdminUsersTab();
+
+  return '' +
+    topBar(titles[tab], { logout: true }) +
+    '<div class="screen scroll-screen">' + body + '</div>' +
+    bottomNav('admin', [
+      { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
+      { key: 'kyc', icon: 'fact_check', label: 'KYC' },
+      { key: 'audit', icon: 'receipt_long', label: 'Audit' },
+      { key: 'users', icon: 'group', label: 'Users' },
+    ], tab);
+}
+
+function renderAdminDashboardTab() {
+  const logs = DB.auditLogs.slice(0, 5);
+  return '' +
+    '<div class="grid-2">' +
+      statCard('Total verified doctors', totalVerifiedDoctors(), 'verified', 'var(--doctor)') +
+      statCard('Pending verifications', totalPendingVerifications(), 'pending_actions', 'var(--warning)') +
+      statCard('Total active patients', totalActivePatients(), 'groups', 'var(--patient)') +
+      statCard('System alerts', systemAlerts(), 'warning', 'var(--danger)') +
+    '</div>' +
+    '<div class="card demo-card">' +
+      '<div class="demo-card-row">' +
+        icon('science', 18, 'var(--admin)') +
+        '<span class="demo-card-title">Demo mode: shorten edit window</span>' +
+        '<button class="switch ' + (DB.demoMode ? 'on' : '') + '" data-action="toggle-demo-mode"><span class="knob"></span></button>' +
+      '</div>' +
+      '<p>' + (DB.demoMode
+        ? 'New records get a 90-second edit window so locking is easy to demo.'
+        : 'New records use the real 1-hour edit window from the spec.') + '</p>' +
+    '</div>' +
+    sectionLabel('Recent activity', 'Latest entries from the global audit feed') +
+    (logs.length === 0 ? emptyState('history', 'No activity yet') :
+      '<div class="card list-card">' + logs.map(renderLogTile).join('') + '</div>')
+    ;
+}
+
+function renderLogTile(log) {
+  return '<div class="list-tile">' +
+    '<div class="list-tile-icon" style="--c:' + actorColor(log.actorType) + '">' + icon('bolt', 15) + '</div>' +
+    '<div class="list-tile-text">' +
+      '<div class="list-tile-title">' + escapeHtml(log.action) + '</div>' +
+      '<div class="list-tile-sub">' + capitalize(log.actorType) + ' · ' + escapeHtml(log.actorName) + ' · ' + formatRelative(log.timestamp) + '</div>' +
+    '</div></div>';
+}
+
+function actorColor(type) {
+  if (type === 'admin') return 'var(--admin)';
+  if (type === 'doctor') return 'var(--doctor)';
+  if (type === 'patient') return 'var(--patient)';
+  return 'var(--locked)';
+}
+function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function renderAdminKycTab() {
+  const pending = pendingDoctors();
+  const resolved = approvedDoctors().concat(rejectedDoctors()).sort((a, b) => (b.verifiedAt || b.registeredAt) - (a.verifiedAt || a.registeredAt));
+  return '' +
+    sectionLabel('Pending Queue', pending.length + ' doctor(s) awaiting approval') +
+    (pending.length === 0 ? emptyState('task_alt', 'No pending verifications', 'New doctor registrations will appear here')
+      : pending.map(renderDoctorTile).join('')) +
+    '<div class="spacer-24"></div>' +
+    sectionLabel('Recently Resolved', resolved.length + ' doctor(s)') +
+    (resolved.length === 0 ? emptyState('history', 'Nothing resolved yet') : resolved.map(renderDoctorTile).join(''));
+}
+
+function renderDoctorTile(d) {
+  let color, label, ic;
+  if (d.status === 'approved') {
+    color = d.isSuspended ? 'var(--danger)' : 'var(--patient)';
+    label = d.isSuspended ? 'Suspended' : 'Approved';
+    ic = d.isSuspended ? 'block' : 'check_circle';
+  } else if (d.status === 'rejected') {
+    color = 'var(--danger)'; label = 'Rejected'; ic = 'cancel';
+  } else {
+    color = 'var(--warning)'; label = 'Pending'; ic = 'hourglass_top';
+  }
+  return '<div class="card tile" data-action="open-doctor-detail" data-id="' + d.id + '">' +
+    avatarInitial(d.name, 'var(--admin)') +
+    '<div class="tile-text"><div class="tile-title">' + escapeHtml(d.name) + '</div>' +
+    '<div class="tile-sub">' + escapeHtml(d.specialization) + ' · ' + escapeHtml(d.medicalRegNo) + '</div></div>' +
+    badge(label, color, ic) +
+    '</div>';
+}
+
+function renderAdminAuditTab() {
+  const logs = filteredAuditLogs(UI.auditFilters.doctor, UI.auditFilters.patient);
+  return '' +
+    '<div class="filter-row">' +
+      field({ id: 'audit-filter-doctor', label: 'Filter by Doctor ID', value: UI.auditFilters.doctor, placeholder: 'e.g. DOC-…' }) +
+      field({ id: 'audit-filter-patient', label: 'Filter by Patient Aadhaar ID', value: UI.auditFilters.patient, placeholder: '12-digit ID' }) +
+    '</div>' +
+    (logs.length === 0 ? emptyState('search_off', 'No matching audit entries') :
+      '<div class="audit-list">' + logs.map(renderAuditCard).join('') + '</div>');
+}
+
+function renderAuditCard(log) {
+  const targets = [];
+  if (log.targetDoctorId) targets.push('Doctor: ' + log.targetDoctorId);
+  if (log.targetPatientId) targets.push('Patient: ' + formatAadhaar(log.targetPatientId));
+  return '<div class="card audit-card">' +
+    '<div class="audit-dot" style="--c:' + actorColor(log.actorType) + '"></div>' +
+    '<div class="audit-body">' +
+      '<div class="audit-action">' + escapeHtml(log.action) + '</div>' +
+      '<div class="audit-meta">' + badge(capitalize(log.actorType), actorColor(log.actorType)) + '<span class="audit-actor-name">' + escapeHtml(log.actorName) + '</span></div>' +
+      '<div class="audit-time">' + formatDateTime(log.timestamp) + '</div>' +
+      (targets.length ? '<div class="audit-targets">' + escapeHtml(targets.join('  ·  ')) + '</div>' : '') +
+    '</div></div>';
+}
+
+function renderAdminUsersTab() {
+  const sub = UI.tabs.adminUsersSub || 'doctors';
+  return '' +
+    '<div class="seg-tabs">' +
+      '<button class="seg-tab ' + (sub === 'doctors' ? 'active' : '') + '" data-action="admin-users-sub" data-sub="doctors">Doctors</button>' +
+      '<button class="seg-tab ' + (sub === 'patients' ? 'active' : '') + '" data-action="admin-users-sub" data-sub="patients">Patients</button>' +
+    '</div>' +
+    (sub === 'doctors' ? renderAdminUsersDoctors() : renderAdminUsersPatients());
+}
+
+function renderAdminUsersDoctors() {
+  if (DB.doctors.length === 0) return emptyState('medical_services', 'No doctors yet');
+  return DB.doctors.map(d => {
+    const blocked = d.isSuspended;
+    const canToggle = d.status === 'approved';
+    return '<div class="card tile">' +
+      '<div class="tile-icon" style="--c:' + (blocked ? 'var(--danger)' : 'var(--doctor)') + '">' + icon(blocked ? 'block' : 'medical_services', 18) + '</div>' +
+      '<div class="tile-text"><div class="tile-title">' + escapeHtml(d.name) + '</div>' +
+      '<div class="tile-sub">' + escapeHtml(d.medicalRegNo) + ' · ' + d.status + '</div></div>' +
+      (canToggle
+        ? '<button class="switch ' + (!blocked ? 'on' : '') + '" data-action="toggle-suspend-doctor" data-id="' + d.id + '"><span class="knob"></span></button>'
+        : '<span class="switch disabled"><span class="knob"></span></span>') +
+      '</div>';
+  }).join('');
+}
+
+function renderAdminUsersPatients() {
+  if (DB.patients.length === 0) return emptyState('people', 'No patients yet');
+  return DB.patients.map(p => {
+    const blocked = p.isSuspended;
+    return '<div class="card tile">' +
+      '<div class="tile-icon" style="--c:' + (blocked ? 'var(--danger)' : 'var(--patient)') + '">' + icon(blocked ? 'block' : 'person', 18) + '</div>' +
+      '<div class="tile-text"><div class="tile-title">' + escapeHtml(p.name) + '</div>' +
+      '<div class="tile-sub">' + formatAadhaar(p.aadhaarId) + '</div></div>' +
+      '<button class="switch ' + (!blocked ? 'on' : '') + '" data-action="toggle-suspend-patient" data-id="' + p.aadhaarId + '"><span class="knob"></span></button>' +
+      '</div>';
+  }).join('');
+}
+
+console.log('admin screens parsed ok');
+'use strict';
+
+function currentDoctor() { return UI.session.doctorId ? findDoctorById(UI.session.doctorId) : null; }
+
+function renderDoctorAuth() {
+  const mode = UI.doctorAuthMode;
+  return '' +
+    topBar('Doctor App', { back: true }) +
+    '<div class="seg-tabs" style="margin:16px 20px 0">' +
+      '<button class="seg-tab ' + (mode === 'login' ? 'active' : '') + '" data-action="doctor-auth-mode" data-mode="login">Login</button>' +
+      '<button class="seg-tab ' + (mode === 'register' ? 'active' : '') + '" data-action="doctor-auth-mode" data-mode="register">Register</button>' +
+    '</div>' +
+    '<div class="screen form-screen">' +
+      (mode === 'login' ? renderDoctorLoginForm() : renderDoctorRegisterForm()) +
+    '</div>';
+}
+
+function renderDoctorLoginForm() {
+  return '' +
+    '<div class="portal-header" style="--c:var(--doctor)">' +
+      '<div class="portal-header-icon">' + icon('medical_services', 32) + '</div>' +
+      '<h2>Doctor Login</h2><p>Sign in with your verified Medical Registration No.</p>' +
+    '</div>' +
+    field({ id: 'doc-regno', label: 'Medical Registration No.', value: 'KMC-2014-58231' }) +
+    field({ id: 'doc-password', label: 'Password', type: 'password', value: 'doctor123' }) +
+    '<button class="btn btn-primary" style="--c:var(--doctor)" data-action="doctor-login-submit">Sign In</button>' +
+    infoBox(
+      'Demo doctors (password: doctor123)<br/>· KMC-2014-58231 — Dr. Priya Nair (approved)<br/>· KMC-2009-11420 — Dr. Ramesh Shetty (approved)<br/>· MMC-2021-77310 — Dr. Anjali Rao (pending)',
+      'var(--muted)', 'info');
+}
+
+function renderDoctorRegisterForm() {
+  return '' +
+    '<h2 class="form-title">Submit Credentials &amp; Medical Reg No.</h2>' +
+    '<p class="form-sub">Your registration will be sent for Admin / NMC verification before you can access patient data.</p>' +
+    field({ id: 'reg-name', label: 'Full Name' }) +
+    '<label class="field"><span class="field-label">State Medical Council</span>' +
+      '<select id="reg-council">' +
+        ['Karnataka Medical Council', 'Maharashtra Medical Council', 'Tamil Nadu Medical Council', 'Delhi Medical Council', 'Kerala Medical Council', 'Telangana State Medical Council']
+          .map(c => '<option value="' + escapeHtml(c) + '">' + escapeHtml(c) + '</option>').join('') +
+      '</select></label>' +
+    field({ id: 'reg-regno', label: 'Medical Registration No.' }) +
+    field({ id: 'reg-spec', label: 'Specialization' }) +
+    field({ id: 'reg-password', label: 'Create Password', type: 'password' }) +
+    '<button class="btn btn-primary" style="--c:var(--doctor)" data-action="doctor-register-submit">Submit for Verification</button>';
+}
+
+function renderDoctorPending(doctor) {
+  const rejected = doctor.status === 'rejected';
+  const suspended = doctor.isSuspended;
+  const ic = rejected || suspended ? 'block' : 'hourglass_top';
+  const color = rejected || suspended ? 'var(--danger)' : 'var(--warning)';
+  const title = suspended ? 'Account Suspended' : rejected ? 'Verification Rejected' : 'Pending Admin Authentication';
+  const msg = suspended
+    ? 'Your access has been suspended by an Administrator. Please contact support for assistance.'
+    : rejected
+      ? (doctor.rejectionReason || 'Your verification could not be completed.')
+      : 'Hi Dr. ' + doctor.name.split(' ').slice(-1)[0] + ', your registration (' + doctor.medicalRegNo + ') is awaiting Admin / NMC verification. This usually completes within 24–48 hours.';
+  return '' +
+    topBar('Doctor App', {}) +
+    '<div class="screen center-screen">' +
+      '<div class="status-icon" style="--c:' + color + '">' + icon(ic, 38) + '</div>' +
+      '<h2 class="status-title">' + title + '</h2>' +
+      '<p class="status-msg">' + escapeHtml(msg) + '</p>' +
+      (doctor.adminNote ? infoBox('Admin note: ' + escapeHtml(doctor.adminNote), 'var(--warning)', 'info') : '') +
+      '<p class="status-time">Submitted ' + formatDateTime(doctor.registeredAt) + '</p>' +
+      '<button class="btn btn-outline" data-action="logout">' + icon('arrow_back', 16) + ' Back to Start</button>' +
+    '</div>';
+}
+
+function renderDoctorHome() {
+  const doctor = currentDoctor();
+  const tab = UI.tabs.doctor;
+  return '' +
+    topBar(tab === 'dashboard' ? 'Doctor Dashboard' : 'Profile', { logout: true }) +
+    '<div class="screen scroll-screen">' + (tab === 'dashboard' ? renderDoctorDashboardTab(doctor) : renderDoctorProfileTab(doctor)) + '</div>' +
+    bottomNav('doctor', [
+      { key: 'dashboard', icon: 'dashboard', label: 'Dashboard' },
+      { key: 'profile', icon: 'person', label: 'Profile' },
+    ], tab);
+}
+
+function renderDoctorDashboardTab(doctor) {
+  const myLogs = DB.auditLogs.filter(l => l.targetDoctorId === doctor.id).slice(0, 6);
+  const myRecords = DB.records.filter(r => r.doctorId === doctor.id).sort((a, b) => b.createdAt - a.createdAt);
+  const editable = myRecords.filter(r => !recordIsLocked(r)).length;
+  return '' +
+    '<div class="hero-card" style="--g1:var(--doctor);--g2:#115E59">' +
+      '<div class="hero-eyebrow">Welcome back,</div>' +
+      '<div class="hero-name">' + escapeHtml(doctor.name) + '</div>' +
+      '<div class="hero-sub">' + escapeHtml(doctor.specialization) + ' · ' + escapeHtml(doctor.medicalRegNo) + '</div>' +
+    '</div>' +
+    '<button class="btn btn-primary" style="--c:var(--doctor);margin-top:18px" data-action="go" data-target="doctor-lookup">' + icon('search', 18) + ' Enter Patient Aadhaar ID</button>' +
+    '<div class="grid-2" style="margin-top:20px">' +
+      statCard('Records added', myRecords.length, 'description', 'var(--doctor)') +
+      statCard('Still editable', editable, 'edit_calendar', 'var(--warning)') +
+    '</div>' +
+    sectionLabel('My recent activity') +
+    (myLogs.length === 0 ? emptyState('history', 'No activity yet', 'Records you add will show up here') :
+      '<div class="card list-card">' + myLogs.map(renderLogTile).join('') + '</div>');
+}
+
+function renderDoctorProfileTab(doctor) {
+  return '' +
+    '<div class="profile-header">' +
+      avatarInitial(doctor.name, 'var(--doctor)') +
+      '<div class="profile-name">' + escapeHtml(doctor.name) + '</div>' +
+      badge('Verified · NMC Approved', 'var(--patient)', 'verified') +
+    '</div>' +
+    '<div class="card detail-card">' +
+      detailRow('Specialization', doctor.specialization) +
+      detailRow('Medical Registration No.', doctor.medicalRegNo) +
+      detailRow('State Council', doctor.stateCouncil) +
+      detailRow('Verified on', doctor.verifiedAt ? formatDateTime(doctor.verifiedAt) : '—') +
+      detailRow('Doctor ID', doctor.id, true) +
+    '</div>' +
+    infoBox('Records you create can be corrected within the active edit window. After that they are permanently locked — even Admin cannot alter them.', 'var(--doctor)', 'info');
+}
+
+function detailRow(label, value, isLast) {
+  return '<div class="detail-row ' + (isLast ? 'last' : '') + '"><span>' + escapeHtml(label) + '</span><b>' + escapeHtml(String(value)) + '</b></div>';
+}
+
+function renderDoctorLookup() {
+  return '' +
+    topBar('Find Patient', { back: true }) +
+    '<div class="screen form-screen">' +
+      '<div class="portal-header" style="--c:var(--doctor)">' +
+        '<div class="portal-header-icon">' + icon('badge', 32) + '</div>' +
+        '<h2>Enter Patient Aadhaar ID</h2><p>Instantly fetch the patient\u2019s complete medical history</p>' +
+      '</div>' +
+      field({ id: 'lookup-aadhaar', label: 'Aadhaar ID (12 digits)', maxlength: 12, placeholder: '123456789012' }) +
+      '<button class="btn btn-primary" style="--c:var(--doctor)" data-action="doctor-fetch-patient">' + icon('search', 18) + ' Fetch Medical History</button>' +
+      infoBox('Demo patients<br/>· 123456789012 — Ravi Kumar<br/>· 987654321098 — Sunita Devi', 'var(--muted)', 'info') +
+    '</div>';
+}
+
+function renderDoctorHistory() {
+  const doctor = currentDoctor();
+  const patient = findPatientByAadhaar(UI.activePatientAadhaar);
+  if (!patient || !doctor) return renderEmptyFallback();
+  const records = recordsForPatient(patient.aadhaarId);
+  return '' +
+    topBar(patient.name, { back: true }) +
+    '<div class="screen scroll-screen" style="padding-bottom:90px">' +
+      '<div class="card patient-summary">' +
+        '<div class="patient-summary-top">' + avatarInitial(patient.name, 'var(--patient)') +
+          '<div><div class="tile-title">' + escapeHtml(patient.name) + '</div>' +
+          '<div class="tile-sub">' + formatAadhaar(patient.aadhaarId) + '</div></div></div>' +
+        '<div class="hr"></div>' +
+        '<div class="mini-stats">' +
+          miniStat('Age', patientAge(patient)) +
+          miniStat('Blood type', patient.bloodType) +
+          miniStat('Allergies', patient.allergies.length ? patient.allergies.join(', ') : 'None reported', patient.allergies.length ? 'var(--danger)' : null) +
+        '</div>' +
+      '</div>' +
+      sectionLabel('Medical History', records.length + ' record(s) on file') +
+      (records.length === 0 ? emptyState('folder_open', 'No records yet', 'Tap "Add Record" to create the first one')
+        : records.map(r => renderDoctorRecordCard(r, doctor)).join('')) +
+    '</div>' +
+    fab('Add Record', 'add', 'open-add-record');
+}
+
+function renderEmptyFallback() {
+  return topBar('AarogyaLink', {}) + '<div class="screen center-screen">' + emptyState('error_outline', 'Something went wrong', 'Please go back and try again') + '</div>';
+}
+
+function miniStat(label, value, color) {
+  return '<div class="mini-stat"><div class="mini-stat-label">' + escapeHtml(label) + '</div>' +
+    '<div class="mini-stat-value" style="' + (color ? 'color:' + color : '') + '">' + escapeHtml(String(value)) + '</div></div>';
+}
+
+function renderDoctorRecordCard(r, doctor) {
+  const isAuthor = r.doctorId === doctor.id;
+  const locked = recordIsLocked(r);
+  const canEdit = isAuthor && !locked;
+  return '<div class="card record-card">' +
+    '<div class="record-card-top">' + icon(recordTypeIcon(r.type), 18, 'var(--doctor)') +
+      '<div class="record-card-title">' + escapeHtml(r.title) + '</div>' + editWindowBadge(r, true) + '</div>' +
+    '<div class="record-card-details">' + escapeHtml(r.details) + '</div>' +
+    '<div class="record-card-badges">' + badge(recordTypeLabel(r.type), 'var(--doctor)') +
+      (recordWasEdited(r) ? badge(r.editHistory.length + ' correction(s)', 'var(--warning)', 'history') : '') + '</div>' +
+    '<div class="record-card-meta">' + escapeHtml(r.doctorName) + ' · ' + formatDateTime(r.createdAt) + '</div>' +
+    (isAuthor ? '<div class="record-card-action">' +
+      '<button class="link-btn" ' + (canEdit ? 'data-action="open-edit-record" data-id="' + r.id + '"' : 'disabled') + '>' +
+      icon(canEdit ? 'edit' : 'lock', 15) + ' ' + (canEdit ? 'Correct' : 'Locked') + '</button></div>' : '') +
+    '</div>';
+}
+
+console.log('doctor screens parsed ok');
+'use strict';
+
+function currentPatient() { return UI.session.patientId ? findPatientByAadhaar(UI.session.patientId) : null; }
+
+function renderPatientLogin() {
+  return '' +
+    topBar('Patient App', { back: true }) +
+    '<div class="screen form-screen">' +
+      '<div class="portal-header" style="--c:var(--patient)">' +
+        '<div class="portal-header-icon">' + icon('person', 32) + '</div>' +
+        '<h2>Login via Unique Health ID</h2><p>Aadhaar / ABHA ID with OTP verification</p>' +
+      '</div>' +
+      field({ id: 'pat-aadhaar', label: 'Aadhaar / ABHA ID', value: '123456789012', maxlength: 12 }) +
+      (UI.patientOtpSent
+        ? '<div class="fade-in">' +
+            field({ id: 'pat-otp', label: 'Enter OTP', maxlength: 6 }) +
+            '<button class="btn btn-primary" style="--c:var(--patient)" data-action="patient-verify-submit">Verify &amp; Continue</button>' +
+            '<button class="btn btn-text" data-action="patient-change-aadhaar">Change Aadhaar ID</button>' +
+          '</div>'
+        : '<button class="btn btn-primary" style="--c:var(--patient)" data-action="patient-send-otp">' + icon('sms', 18) + ' Send OTP</button>') +
+      infoBox('Demo patients (OTP: 123456)<br/>· 123456789012 — Ravi Kumar<br/>· 987654321098 — Sunita Devi', 'var(--muted)', 'info') +
+    '</div>';
+}
+
+function renderPatientHome() {
+  const patient = currentPatient();
+  const tab = UI.tabs.patient;
+  const titles = { home: 'AarogyaLink', history: 'Medical History', access: 'Doctor Access', appointments: 'Appointments' };
+  let body = '';
+  if (tab === 'home') body = renderPatientDashboardTab(patient);
+  else if (tab === 'history') body = renderPatientHistoryTab(patient);
+  else if (tab === 'access') body = renderPatientAccessTab(patient);
+  else body = renderPatientAppointmentsTab(patient);
+
+  const needsFab = tab === 'appointments';
+  return '' +
+    topBar(titles[tab], { logout: true }) +
+    '<div class="screen scroll-screen" style="' + (needsFab ? 'padding-bottom:90px' : '') + '">' + body + '</div>' +
+    (needsFab ? fab('Book Visit', 'add', 'open-booking') : '') +
+    bottomNav('patient', [
+      { key: 'home', icon: 'home', label: 'Home' },
+      { key: 'history', icon: 'timeline', label: 'History' },
+      { key: 'access', icon: 'shield', label: 'Access' },
+      { key: 'appointments', icon: 'calendar_month', label: 'Appointments' },
+    ], tab);
+}
+
+function renderPatientDashboardTab(patient) {
+  const records = recordsForPatient(patient.aadhaarId);
+  const logs = DB.auditLogs.filter(l => l.targetPatientId === patient.aadhaarId).slice(0, 5);
+  const upcoming = appointmentsForPatient(patient.aadhaarId).filter(a => a.status === 'upcoming');
+  return '' +
+    '<div class="hero-card" style="--g1:var(--patient);--g2:#1B5E20">' +
+      '<div class="hero-eyebrow">Welcome back,</div>' +
+      '<div class="hero-name">' + escapeHtml(patient.name) + '</div>' +
+      '<div class="hero-chips">' +
+        '<div class="hero-chip">' + icon('bloodtype', 14) + '<div><span class="hero-chip-label">Blood type</span><b>' + escapeHtml(patient.bloodType) + '</b></div></div>' +
+        '<div class="hero-chip">' + icon('warning', 14) + '<div><span class="hero-chip-label">Allergies</span><b>' + escapeHtml(patient.allergies.length ? patient.allergies.join(', ') : 'None') + '</b></div></div>' +
+      '</div>' +
+    '</div>' +
+    '<div class="grid-2" style="margin-top:20px">' +
+      statCard('Total records', records.length, 'folder_shared', 'var(--patient)') +
+      statCard('Upcoming visits', upcoming.length, 'event_available', 'var(--admin)') +
+    '</div>' +
+    sectionLabel('Recent Activity', 'Latest doctor visits & record updates', '<button class="link-btn" data-action="set-tab" data-shell="patient" data-tab="history">View all</button>') +
+    (logs.length === 0 ? emptyState('history', 'No activity yet') :
+      '<div class="card list-card">' + logs.map(renderLogTile).join('') + '</div>');
+}
+
+function renderPatientHistoryTab(patient) {
+  const records = recordsForPatient(patient.aadhaarId);
+  if (records.length === 0) return emptyState('timeline', 'No medical records yet', 'Records added by your doctors will appear here');
+  return '<div class="timeline">' + records.map((r, i) => renderTimelineItem(r, i === records.length - 1)).join('') + '</div>';
+}
+
+function renderTimelineItem(r, isLast) {
+  return '' +
+    '<div class="timeline-item">' +
+      '<div class="timeline-rail">' +
+        '<div class="timeline-dot">' + icon(recordTypeIcon(r.type), 16, 'var(--patient)') + '</div>' +
+        (isLast ? '' : '<div class="timeline-line"></div>') +
+      '</div>' +
+      '<div class="timeline-card" data-action="open-record-detail" data-id="' + r.id + '">' +
+        '<div class="timeline-card-top"><div class="tile-title">' + escapeHtml(r.title) + '</div>' + icon('chevron_right', 18, 'var(--muted-icon)') + '</div>' +
+        '<div class="timeline-date">' + formatDate(r.createdAt) + '</div>' +
+        '<div class="record-card-badges">' + badge(recordTypeLabel(r.type), 'var(--patient)') +
+          (recordWasEdited(r) ? badge('Edited within window', 'var(--warning)', 'history') : '') + '</div>' +
+        '<div class="record-card-meta" style="margin-top:6px">' + escapeHtml(r.doctorName) + '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderPatientRecordDetail() {
+  const record = DB.records.find(r => r.id === UI.activeRecordId);
+  if (!record) return renderEmptyFallback();
+  let editHtml = '';
+  if (recordWasEdited(record)) {
+    editHtml = '<div style="margin-top:20px">' +
+      infoBox('This record was corrected within the edit window. Full transparency: every change below is permanently logged.', 'var(--warning)', 'visibility') +
+      '<div style="margin-top:12px">' + sectionLabel('Edit History', record.editHistory.length + ' correction(s) — committed version shown above') + '</div>' +
+      record.editHistory.slice().reverse().map(e => '' +
+        '<div class="card edit-history-card">' +
+          '<div class="edit-history-top">' + icon('history', 15, 'var(--warning)') + '<span>' + escapeHtml(e.summary) + '</span></div>' +
+          '<div class="edit-history-meta">By ' + escapeHtml(e.editedByDoctorName) + ' · ' + formatDateTime(e.timestamp) + '</div>' +
+          '<div class="edit-history-prev">' +
+            '<div class="edit-history-prev-label">Previous version</div>' +
+            '<div class="edit-history-prev-title">' + escapeHtml(e.previousTitle) + '</div>' +
+            '<div class="edit-history-prev-details">' + escapeHtml(e.previousDetails) + '</div>' +
+          '</div>' +
+        '</div>').join('') +
+      '</div>';
+  }
+  return '' +
+    topBar(recordTypeLabel(record.type), { back: true }) +
+    '<div class="screen scroll-screen">' +
+      '<h2 class="record-detail-title">' + escapeHtml(record.title) + '</h2>' +
+      '<div class="record-card-badges" style="margin-top:8px">' + badge(recordTypeLabel(record.type), 'var(--patient)') + editWindowBadge(record, false) + '</div>' +
+      '<div class="card detail-card" style="margin-top:20px">' +
+        '<div class="detail-card-label">Details</div>' +
+        '<div class="detail-card-text">' + escapeHtml(record.details) + '</div>' +
+        '<div class="hr" style="margin:16px 0"></div>' +
+        detailRow('Attending doctor', record.doctorName) +
+        detailRow('Created on', formatDateTime(record.createdAt)) +
+        detailRow('Edit window closes', recordIsLocked(record) ? 'Closed (permanently locked)' : formatDateTime(record.createdAt + record.editWindowMs), true) +
+      '</div>' +
+      editHtml +
+    '</div>';
+}
+
+function renderPatientAccessTab(patient) {
+  const withHistory = doctorsWithHistory(patient);
+  const others = approvedDoctors().filter(d => withHistory.indexOf(d) === -1);
+  return '' +
+    infoBox('You control who can view your records. Revoking a doctor blocks future access — past actions stay on the audit trail.', 'var(--patient)', 'shield') +
+    '<div style="margin-top:20px">' + sectionLabel('Doctors with access', withHistory.length + ' doctor(s)') + '</div>' +
+    (withHistory.length === 0 ? emptyState('medical_services', 'No doctors have accessed your records yet')
+      : withHistory.map(d => renderAccessTile(patient, d)).join('')) +
+    (others.length ? '<div style="margin-top:20px">' + sectionLabel('Pre-authorize a doctor', 'Grant access ahead of an upcoming visit') + '</div>' +
+      others.map(d => renderPreAuthTile(patient, d)).join('') : '');
+}
+
+function renderAccessTile(patient, d) {
+  const revoked = patient.revokedDoctorIds.indexOf(d.id) !== -1;
+  return '<div class="card tile">' +
+    '<div class="tile-icon" style="--c:' + (revoked ? 'var(--danger)' : 'var(--doctor)') + '">' + icon('medical_services', 18) + '</div>' +
+    '<div class="tile-text"><div class="tile-title">' + escapeHtml(d.name) + '</div><div class="tile-sub">' + escapeHtml(d.specialization) + '</div></div>' +
+    '<button class="switch ' + (!revoked ? 'on' : '') + '" data-action="toggle-access" data-id="' + d.id + '"><span class="knob"></span></button>' +
+    '</div>';
+}
+function renderPreAuthTile(patient, d) {
+  return '<div class="card tile">' +
+    '<div class="tile-icon muted">' + icon('medical_services', 18) + '</div>' +
+    '<div class="tile-text"><div class="tile-title">' + escapeHtml(d.name) + '</div><div class="tile-sub">' + escapeHtml(d.specialization) + '</div></div>' +
+    '<button class="btn-chip" data-action="grant-access" data-id="' + d.id + '">Grant</button>' +
+    '</div>';
+}
+
+function renderPatientAppointmentsTab(patient) {
+  const all = appointmentsForPatient(patient.aadhaarId);
+  const upcoming = all.filter(a => a.status === 'upcoming');
+  const past = all.filter(a => a.status !== 'upcoming');
+  return '' +
+    sectionLabel('Upcoming', upcoming.length + ' appointment(s)') +
+    (upcoming.length === 0 ? emptyState('event_busy', 'No upcoming appointments') : upcoming.map(renderApptCard).join('')) +
+    (past.length ? '<div style="margin-top:20px">' + sectionLabel('Past & cancelled') + '</div>' + past.map(renderApptCard).join('') : '');
+}
+
+function renderApptCard(a) {
+  const colorMap = { upcoming: 'var(--patient)', completed: 'var(--locked)', cancelled: 'var(--danger)' };
+  const color = colorMap[a.status];
+  return '<div class="card appt-card">' +
+    '<div class="appt-icon" style="--c:' + color + '">' + icon('event', 20) + '</div>' +
+    '<div class="appt-text">' +
+      '<div class="tile-title">' + escapeHtml(a.doctorName) + '</div>' +
+      '<div class="tile-sub">' + escapeHtml(a.reason) + '</div>' +
+      '<div class="appt-time">' + formatDateTime(a.dateTime) + '</div>' +
+    '</div>' +
+    (a.status === 'upcoming'
+      ? '<button class="icon-btn danger" data-action="cancel-appt" data-id="' + a.id + '">' + icon('close', 18) + '</button>'
+      : badge(a.status, color)) +
+    '</div>';
+}
+
+console.log('patient screens parsed ok');
+'use strict';
+
+function renderModalRoot() {
+  if (!UI.modal) return '';
+  let inner = '';
+  if (UI.modal === 'doctor-detail') inner = renderDoctorDetailModal();
+  else if (UI.modal === 'add-record') inner = renderRecordFormModal(null);
+  else if (UI.modal === 'edit-record') inner = renderRecordFormModal(UI.modalPayload.recordId);
+  else if (UI.modal === 'booking') inner = renderBookingModal();
+  else if (UI.modal === 'reason-prompt') inner = renderReasonPromptModal();
+  else if (UI.modal === 'confirm') inner = renderConfirmModal();
+
+  const isDialog = UI.modal === 'reason-prompt' || UI.modal === 'confirm';
+  return '<div class="modal-backdrop" data-action="close-modal-backdrop">' +
+    '<div class="' + (isDialog ? 'dialog' : 'sheet') + '" data-stop-close="1">' + inner + '</div></div>';
+}
+
+function sheetHandle() { return '<div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>'; }
+
+/* ---------- Admin: doctor verification detail ---------- */
+function renderDoctorDetailModal() {
+  const d = findDoctorById(UI.modalPayload.doctorId);
+  if (!d) return '';
+  let actions = '';
+  if (d.status === 'pending') {
+    actions = '' +
+      '<div class="row-2">' +
+        '<button class="btn btn-primary" style="--c:var(--patient)" data-action="approve-doctor" data-id="' + d.id + '">' + icon('check', 17) + ' Approve</button>' +
+        '<button class="btn btn-outline-danger" data-action="open-reject-doctor" data-id="' + d.id + '">' + icon('close', 17) + ' Reject</button>' +
+      '</div>' +
+      '<button class="btn btn-outline" data-action="open-request-info" data-id="' + d.id + '">' + icon('info', 17) + ' Request More Info</button>';
+  } else if (d.status === 'approved') {
+    actions = '<button class="btn ' + (d.isSuspended ? 'btn-outline-patient' : 'btn-outline-danger') + '" data-action="open-toggle-suspend-doctor" data-id="' + d.id + '">' +
+      icon(d.isSuspended ? 'restore' : 'block', 17) + ' ' + (d.isSuspended ? 'Reinstate Account' : 'Suspend Account') + '</button>';
+  }
+  return '' + sheetHandle() +
+    '<div class="sheet-body">' +
+      '<h2 class="sheet-title">' + escapeHtml(d.name) + '</h2>' +
+      '<p class="sheet-sub">' + escapeHtml(d.specialization) + '</p>' +
+      '<div class="card detail-card" style="margin:16px 0">' +
+        detailRow('Medical Registration No.', d.medicalRegNo) +
+        detailRow('State Council', d.stateCouncil) +
+        detailRow('Registered on', formatDateTime(d.registeredAt)) +
+        (d.verifiedAt ? detailRow('Verified on', formatDateTime(d.verifiedAt)) : '') +
+        (d.status === 'rejected' && d.rejectionReason ? detailRow('Rejection reason', d.rejectionReason) : '') +
+        (d.adminNote ? detailRow('Admin note', d.adminNote, true) : '') +
+      '</div>' +
+      actions +
+    '</div>';
+}
+
+/* ---------- Doctor: add / edit record ---------- */
+function renderRecordFormModal(recordId) {
+  const doctor = currentDoctor();
+  const isEdit = !!recordId;
+  const record = isEdit ? DB.records.find(r => r.id === recordId) : null;
+  const locked = record ? recordIsLocked(record) : false;
+  const type = record ? record.type : (UI.recordTypeSelection || 'diagnosis');
+
+  return '' + sheetHandle() +
+    '<div class="sheet-body">' +
+      '<h2 class="sheet-title">' + (isEdit ? 'Correct Record' : 'Create New Medical Record') + '</h2>' +
+      '<p class="sheet-sub">' + (isEdit
+        ? 'Within the active edit window only. Every change is logged immutably.'
+        : 'Visible to the patient immediately. Editable until the edit window closes.') + '</p>' +
+      (locked ? infoBox('Edit window has closed — this record is permanently locked.', 'var(--danger)', 'lock') : '') +
+      (!isEdit ? '' +
+        '<div class="field-label" style="margin-top:14px">Record type</div>' +
+        '<div class="chip-row" id="record-type-row">' +
+          ['diagnosis', 'prescription', 'labReport'].map(t =>
+            '<button class="choice-chip ' + (t === type ? 'selected' : '') + '" data-action="select-record-type" data-type="' + t + '">' + recordTypeLabel(t) + '</button>'
+          ).join('') +
+        '</div>' : '') +
+      field({ id: 'rec-title', label: 'Title', value: record ? record.title : '', placeholder: 'e.g. Amoxicillin 500mg' }) +
+      textareaField({ id: 'rec-details', label: 'Details', value: record ? record.details : '', placeholder: 'Dosage, notes, instructions…' }) +
+      (isEdit ? field({ id: 'rec-summary', label: 'Reason for correction', placeholder: 'e.g. Fixed dosage typo: 50mg → 500mg' }) : '') +
+      '<button class="btn btn-primary" style="--c:var(--doctor)" ' + (locked ? 'disabled' : '') +
+        ' data-action="' + (isEdit ? 'submit-edit-record' : 'submit-add-record') + '" data-id="' + (recordId || '') + '" data-type="' + type + '">' +
+        (isEdit ? 'Save Correction' : 'Save Record') + '</button>' +
+    '</div>';
+}
+
+/* ---------- Patient: booking ---------- */
+function renderBookingModal() {
+  const doctors = approvedDoctors();
+  const selected = UI.bookingDoctorId;
+  return '' + sheetHandle() +
+    '<div class="sheet-body">' +
+      '<h2 class="sheet-title">Book New Visit</h2>' +
+      '<p class="sheet-sub">Schedule with a verified doctor on the platform.</p>' +
+      '<div class="field-label" style="margin-top:14px">Choose doctor</div>' +
+      '<div class="chip-row">' + doctors.map(d =>
+        '<button class="choice-chip ' + (d.id === selected ? 'selected' : '') + '" data-action="select-booking-doctor" data-id="' + d.id + '">' + escapeHtml(d.name) + ' · ' + escapeHtml(d.specialization) + '</button>'
+      ).join('') + '</div>' +
+      '<div class="row-2" style="margin-top:14px">' +
+        field({ id: 'booking-date', label: 'Date', type: 'date' }) +
+        field({ id: 'booking-time', label: 'Time', type: 'time' }) +
+      '</div>' +
+      field({ id: 'booking-reason', label: 'Reason for visit', placeholder: 'e.g. Follow-up consultation' }) +
+      '<button class="btn btn-primary" style="--c:var(--patient)" data-action="submit-booking">Confirm Booking</button>' +
+    '</div>';
+}
+
+/* ---------- Generic: reason / note prompt ---------- */
+function renderReasonPromptModal() {
+  const p = UI.reasonIntent;
+  return '' +
+    '<div class="dialog-body">' +
+      '<h3 class="dialog-title">' + escapeHtml(p.title) + '</h3>' +
+      '<textarea id="reason-input" rows="3" placeholder="' + escapeHtml(p.hint) + '" autofocus></textarea>' +
+      '<div class="dialog-actions">' +
+        '<button class="btn-text" data-action="close-modal">Cancel</button>' +
+        '<button class="btn-filled" data-action="submit-reason-prompt">Submit</button>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ---------- Generic: confirm dialog ---------- */
+function renderConfirmModal() {
+  const c = UI.confirmIntent;
+  return '' +
+    '<div class="dialog-body">' +
+      '<h3 class="dialog-title">' + escapeHtml(c.title) + '</h3>' +
+      '<p class="dialog-msg">' + escapeHtml(c.message) + '</p>' +
+      '<div class="dialog-actions">' +
+        '<button class="btn-text" data-action="close-modal">Cancel</button>' +
+        '<button class="btn-filled ' + (c.isDestructive ? 'danger' : '') + '" data-action="submit-confirm">' + escapeHtml(c.confirmLabel || 'Confirm') + '</button>' +
+      '</div>' +
+    '</div>';
+}
+
+console.log('modals parsed ok');
+'use strict';
+
+/* =========================================================
+   Render dispatcher
+   ========================================================= */
+function render() {
+  const active = document.activeElement;
+  const activeId = active && active.id ? active.id : null;
+  const selStart = (active && typeof active.selectionStart === 'number') ? active.selectionStart : null;
+  const selEnd = (active && typeof active.selectionEnd === 'number') ? active.selectionEnd : null;
+
+  let html;
+  switch (UI.screen) {
+    case 'role-select': html = renderRoleSelect(); break;
+    case 'admin-login': html = renderAdminLogin(); break;
+    case 'admin-home': html = renderAdminHome(); break;
+    case 'doctor-auth': html = renderDoctorAuth(); break;
+    case 'doctor-pending': html = renderDoctorPending(currentDoctor()); break;
+    case 'doctor-home': html = renderDoctorHome(); break;
+    case 'doctor-lookup': html = renderDoctorLookup(); break;
+    case 'doctor-history': html = renderDoctorHistory(); break;
+    case 'patient-login': html = renderPatientLogin(); break;
+    case 'patient-home': html = renderPatientHome(); break;
+    case 'patient-record-detail': html = renderPatientRecordDetail(); break;
+    default: html = renderRoleSelect();
+  }
+
+  const screenEl = document.getElementById('phone-screen');
+  screenEl.innerHTML = html;
+  document.getElementById('modal-root').innerHTML = renderModalRoot();
+  bindLiveFilters();
+
+  if (activeId) {
+    const el = document.getElementById(activeId);
+    if (el) {
+      el.focus();
+      if (selStart !== null && el.setSelectionRange) {
+        try { el.setSelectionRange(selStart, selEnd); } catch (e) { /* ignore */ }
+      }
+    }
+  }
+  updateCountdownTexts();
+}
+
+function bindLiveFilters() {
+  const dEl = document.getElementById('audit-filter-doctor');
+  const pEl = document.getElementById('audit-filter-patient');
+  if (dEl) dEl.addEventListener('input', function () { UI.auditFilters.doctor = dEl.value; render(); });
+  if (pEl) pEl.addEventListener('input', function () { UI.auditFilters.patient = pEl.value; render(); });
+}
+
+/* =========================================================
+   Countdown clock — updates badges in place, only triggers a
+   full render() when a record actually crosses into "locked".
+   ========================================================= */
+let clockInterval = null;
+function startClock() {
+  if (clockInterval) return;
+  clockInterval = setInterval(function () {
+    const becameLocked = updateCountdownTexts();
+    if (becameLocked) render();
+  }, 1000);
+}
+function updateCountdownTexts() {
+  let becameLocked = false;
+  const nodes = document.querySelectorAll('.countdown-badge');
+  for (let i = 0; i < nodes.length; i++) {
+    const badgeEl = nodes[i];
+    const lockAt = parseInt(badgeEl.getAttribute('data-lock-at'), 10);
+    const remaining = lockAt - Date.now();
+    if (remaining <= 0) { becameLocked = true; continue; }
+    const textEl = badgeEl.querySelector('.countdown-text');
+    if (textEl) textEl.textContent = 'Editable · ' + formatCountdown(remaining);
+  }
+  return becameLocked;
+}
+
+/* =========================================================
+   Event delegation
+   ========================================================= */
+document.addEventListener('DOMContentLoaded', function () {
+  seed();
+  render();
+  startClock();
+
+  document.getElementById('app-root').addEventListener('click', handleClick);
+  document.getElementById('app-root').addEventListener('keydown', handleKeydown);
+});
+
+function handleKeydown(e) {
+  if (e.key !== 'Enter') return;
+  const tag = (e.target.tagName || '').toLowerCase();
+  if (tag !== 'input') return;
+  const container = e.target.closest('.screen, .sheet-body, .dialog-body');
+  if (!container) return;
+  const btn = container.querySelector('.btn-primary, .btn-filled');
+  if (btn) { e.preventDefault(); btn.click(); }
+}
+
+function handleClick(e) {
+  if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+    closeModal();
+    return;
+  }
+  const el = e.target.closest('[data-action]');
+  if (!el) return;
+  const action = el.dataset.action;
+  const id = el.dataset.id;
+
+  switch (action) {
+    case 'go': go(el.dataset.target); break;
+    case 'back': back(); break;
+    case 'logout': resetToRoleSelect(); break;
+    case 'set-tab': setTab(el.dataset.shell, el.dataset.tab); break;
+    case 'close-modal': closeModal(); break;
+
+    case 'admin-login-submit': submitAdminLogin(); break;
+    case 'toggle-demo-mode': toggleDemoMode(); break;
+    case 'open-doctor-detail': openModal('doctor-detail', { doctorId: id }); break;
+    case 'admin-users-sub': UI.tabs.adminUsersSub = el.dataset.sub; render(); break;
+    case 'toggle-suspend-doctor': toggleSuspendDoctor(id); render(); break;
+    case 'toggle-suspend-patient': toggleSuspendPatient(id); render(); break;
+
+    case 'approve-doctor': submitApproveDoctor(id); break;
+    case 'open-reject-doctor':
+      UI.reasonIntent = { type: 'reject-doctor', id: id, title: 'Reject doctor', hint: 'Reason for rejection' };
+      openModal('reason-prompt');
+      break;
+    case 'open-request-info':
+      UI.reasonIntent = { type: 'request-info-doctor', id: id, title: 'Request more info', hint: 'What additional info is needed?' };
+      openModal('reason-prompt');
+      break;
+    case 'open-toggle-suspend-doctor': openConfirmToggleSuspendDoctor(id); break;
+    case 'submit-reason-prompt': submitReasonPrompt(); break;
+    case 'submit-confirm': submitConfirm(); break;
+
+    case 'doctor-auth-mode': UI.doctorAuthMode = el.dataset.mode; render(); break;
+    case 'doctor-login-submit': submitDoctorLogin(); break;
+    case 'doctor-register-submit': submitDoctorRegister(); break;
+    case 'doctor-fetch-patient': submitDoctorFetchPatient(); break;
+    case 'open-add-record': UI.recordTypeSelection = 'diagnosis'; openModal('add-record'); break;
+    case 'open-edit-record': openModal('edit-record', { recordId: id }); break;
+    case 'select-record-type': UI.recordTypeSelection = el.dataset.type; render(); break;
+    case 'submit-add-record': submitAddRecord(); break;
+    case 'submit-edit-record': submitEditRecord(id); break;
+
+    case 'patient-send-otp': submitPatientSendOtp(); break;
+    case 'patient-change-aadhaar': UI.patientOtpSent = false; render(); break;
+    case 'patient-verify-submit': submitPatientVerify(); break;
+    case 'open-record-detail': UI.activeRecordId = id; go('patient-record-detail'); break;
+    case 'toggle-access': submitToggleAccess(id); break;
+    case 'grant-access': submitGrantAccess(id); break;
+    case 'open-booking': UI.bookingDoctorId = null; openModal('booking'); break;
+    case 'select-booking-doctor': UI.bookingDoctorId = id; render(); break;
+    case 'submit-booking': submitBooking(); break;
+    case 'cancel-appt': openConfirmCancelAppt(id); break;
+
+    default: break;
+  }
+}
+
+/* =========================================================
+   Action handlers
+   ========================================================= */
+function submitAdminLogin() {
+  const ok = adminLogin(val('admin-username'), val('admin-password'));
+  if (!ok) { showToast('Invalid admin credentials.', true); return; }
+  UI.session = { type: 'admin', doctorId: null, patientId: null };
+  UI.history = [];
+  UI.screen = 'admin-home';
+  UI.tabs.admin = 'dashboard';
+  render();
+}
+
+function toggleDemoMode() {
+  DB.demoMode = !DB.demoMode;
+  DB.editWindowMs = DB.demoMode ? 90 * 1000 : 60 * 60 * 1000;
+  render();
+}
+
+function submitApproveDoctor(id) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  approveDoctor(id);
+  closeModal(true);
+  render();
+  showToast(d.name + ' approved.');
+}
+
+function openConfirmToggleSuspendDoctor(id) {
+  const d = findDoctorById(id);
+  if (!d) return;
+  UI.confirmIntent = {
+    type: 'toggle-suspend-doctor', id: id,
+    title: d.isSuspended ? 'Reinstate doctor?' : 'Suspend doctor?',
+    message: d.isSuspended ? (d.name + ' will regain access to the system.') : (d.name + ' will immediately lose access to the system.'),
+    confirmLabel: d.isSuspended ? 'Reinstate' : 'Suspend',
+    isDestructive: !d.isSuspended,
+  };
+  openModal('confirm');
+}
+
+function openConfirmCancelAppt(id) {
+  const appt = DB.appointments.find(a => a.id === id);
+  if (!appt) return;
+  UI.confirmIntent = {
+    type: 'cancel-appt', id: id, title: 'Cancel appointment?',
+    message: 'This will cancel your visit with ' + appt.doctorName + '.',
+    confirmLabel: 'Cancel Visit', isDestructive: true,
+  };
+  openModal('confirm');
+}
+
+function submitReasonPrompt() {
+  const text = val('reason-input').trim();
+  if (!text) { showToast('Please enter a reason.', true); return; }
+  const intent = UI.reasonIntent;
+  if (intent.type === 'reject-doctor') {
+    const d = findDoctorById(intent.id);
+    rejectDoctor(intent.id, text);
+    showToast(d.name + ' rejected.');
+  } else if (intent.type === 'request-info-doctor') {
+    const d = findDoctorById(intent.id);
+    requestMoreInfo(intent.id, text);
+    showToast('Requested more info from ' + d.name + '.');
+  }
+  closeModal(true);
+  render();
+}
+
+function submitConfirm() {
+  const intent = UI.confirmIntent;
+  if (intent.type === 'toggle-suspend-doctor') toggleSuspendDoctor(intent.id);
+  else if (intent.type === 'toggle-suspend-patient') toggleSuspendPatient(intent.id);
+  else if (intent.type === 'cancel-appt') cancelAppointment(intent.id);
+  closeModal(true);
+  render();
+}
+
+function submitDoctorLogin() {
+  const d = doctorLogin(val('doc-regno'), val('doc-password'));
+  if (!d) { showToast('Invalid Medical Registration No. or password.', true); return; }
+  UI.session = { type: 'doctor', doctorId: d.id, patientId: null };
+  UI.history = [];
+  if (d.status === 'approved' && !d.isSuspended) {
+    UI.screen = 'doctor-home';
+    UI.tabs.doctor = 'dashboard';
+  } else {
+    UI.screen = 'doctor-pending';
+  }
+  render();
+}
+
+function submitDoctorRegister() {
+  const name = val('reg-name').trim();
+  const council = val('reg-council');
+  const regno = val('reg-regno').trim();
+  const spec = val('reg-spec').trim();
+  const pass = val('reg-password');
+  if (!name || !regno || !spec || pass.length < 4) {
+    showToast('Please complete all fields (password \u2265 4 characters).', true);
+    return;
+  }
+  const d = registerDoctor({ name: name, stateCouncil: council, medicalRegNo: regno, specialization: spec, password: pass });
+  UI.session = { type: 'doctor', doctorId: d.id, patientId: null };
+  UI.history = [];
+  UI.screen = 'doctor-pending';
+  render();
+}
+
+function submitDoctorFetchPatient() {
+  const aadhaar = val('lookup-aadhaar').replace(/\s/g, '');
+  if (!/^\d{12}$/.test(aadhaar)) { showToast('Enter a valid 12-digit Aadhaar ID.', true); return; }
+  const doctor = currentDoctor();
+  const patient = fetchPatientForDoctor(aadhaar, doctor.id);
+  if (!patient) {
+    const exists = !!findPatientByAadhaar(aadhaar);
+    showToast(exists ? 'This patient has revoked your access to their records.' : 'No patient found for this Aadhaar ID.', true);
+    return;
+  }
+  UI.activePatientAadhaar = patient.aadhaarId;
+  go('doctor-history');
+}
+
+function submitAddRecord() {
+  const titleVal = val('rec-title').trim();
+  const detailsVal = val('rec-details').trim();
+  if (!titleVal || !detailsVal) { showToast('Please complete all fields.', true); return; }
+  const doctor = currentDoctor();
+  const patient = findPatientByAadhaar(UI.activePatientAadhaar);
+  const type = UI.recordTypeSelection || 'diagnosis';
+  addRecord({ patient: patient, doctor: doctor, type: type, title: titleVal, details: detailsVal });
+  closeModal(true);
+  render();
+  showToast('Record added to ' + patient.name + '\u2019s timeline.');
+}
+
+function submitEditRecord(id) {
+  const record = DB.records.find(r => r.id === id);
+  const doctor = currentDoctor();
+  const titleVal = val('rec-title').trim();
+  const detailsVal = val('rec-details').trim();
+  const summary = val('rec-summary').trim();
+  if (!titleVal || !detailsVal) { showToast('Please complete all fields.', true); return; }
+  const err = editRecord({ record: record, doctor: doctor, newTitle: titleVal, newDetails: detailsVal, changeSummary: summary || 'Correction made' });
+  if (err) { showToast(err, true); return; }
+  closeModal(true);
+  render();
+  showToast('Record updated and logged to the audit trail.');
+}
+
+function submitPatientSendOtp() {
+  const aadhaar = val('pat-aadhaar').replace(/\s/g, '');
+  if (!/^\d{12}$/.test(aadhaar)) { showToast('Enter a valid 12-digit Aadhaar ID.', true); return; }
+  if (!findPatientByAadhaar(aadhaar)) { showToast('No patient found for this Aadhaar ID.', true); return; }
+  UI.patientOtpSent = true;
+  render();
+  showToast('OTP sent to registered mobile number (demo: 123456).');
+}
+
+function submitPatientVerify() {
+  const aadhaar = val('pat-aadhaar').replace(/\s/g, '');
+  const otp = val('pat-otp').trim();
+  const patient = patientLogin(aadhaar, otp);
+  if (!patient) { showToast('Incorrect OTP, or this account is suspended.', true); return; }
+  UI.session = { type: 'patient', doctorId: null, patientId: patient.aadhaarId };
+  UI.history = [];
+  UI.screen = 'patient-home';
+  UI.tabs.patient = 'home';
+  UI.patientOtpSent = false;
+  render();
+}
+
+function submitToggleAccess(doctorId) {
+  const patient = currentPatient();
+  const doctor = findDoctorById(doctorId);
+  const revoked = patient.revokedDoctorIds.indexOf(doctor.id) !== -1;
+  if (revoked) grantAccess(patient, doctor); else revokeAccess(patient, doctor);
+  render();
+}
+function submitGrantAccess(doctorId) {
+  const patient = currentPatient();
+  const doctor = findDoctorById(doctorId);
+  grantAccess(patient, doctor);
+  render();
+  showToast('Access granted to ' + doctor.name + '.');
+}
+
+function submitBooking() {
+  const patient = currentPatient();
+  const doctor = findDoctorById(UI.bookingDoctorId);
+  const dateStr = val('booking-date');
+  const timeStr = val('booking-time');
+  const reasonVal = val('booking-reason').trim();
+  if (!doctor || !dateStr || !timeStr || !reasonVal) { showToast('Please complete all fields.', true); return; }
+  const dt = new Date(dateStr + 'T' + timeStr).getTime();
+  if (isNaN(dt)) { showToast('Please pick a valid date and time.', true); return; }
+  bookAppointment({ patient: patient, doctor: doctor, dateTime: dt, reason: reasonVal });
+  closeModal(true);
+  render();
+  showToast('Appointment booked with ' + doctor.name + '.');
+}
+
+console.log('main module parsed ok');
+</script>
+</body>
+</html>
